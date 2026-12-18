@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Contexa connects GitHub pull requests, Jira and Linear tickets, and Slack discussions through MCP so your AI coding assistant can explain the decisions behind your code." />
+    <link rel="icon" href="/contexa.svg" type="image/svg+xml" />
+    <title>Contexa — Engineering context for AI coding assistants</title>
+    <script>
+      try {
+        if (localStorage.getItem('contexa-theme') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
