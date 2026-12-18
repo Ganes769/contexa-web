@@ -1,0 +1,87 @@
+.hero-art {
+  --beat: 2.2s;
+  position: absolute;
+  pointer-events: bounding-box;
+  z-index: 0;
+  left: 75.5%;
+  top: 50%;
+  width: 57%;
+  height: 100%;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+.tile-logo { filter: drop-shadow(0 1px 1px #0008); }
+.tile-logo.logo-linear { filter: brightness(1.36) saturate(1.35); }
+.tile-logo.logo-jira { filter: brightness(1.28); }
+.core-logo { filter: brightness(1.2) drop-shadow(0 0 7px #4bffd560); }
+.source-tag { font: 520 16px var(--font-mono); }
+.source-tag, .packet, .tile-light, .core-ring { opacity: 0; }
+
+/* Each source has one beat (a quarter of the cycle) to send its reference. */
+@keyframes lift-tile {
+  0%, 25%, 100% { transform: translateY(0); }
+  6%, 17% { transform: translateY(-11px); }
+}
+@keyframes light-tile {
+  0%, 24%, 100% { opacity: 0; }
+  5%, 16% { opacity: 1; }
+}
+@keyframes show-reference {
+  0%, 24%, 100% { opacity: 0; transform: translateY(7px); }
+  4%, 20% { opacity: 1; transform: translateY(0); }
+}
+@keyframes send-packet {
+  0%, 5% { opacity: 0; transform: translateX(0); }
+  8%, 14% { opacity: 1; }
+  17%, 100% { opacity: 0; transform: translateX(210px); }
+}
+
+/* At the end of the path the stack lights up, then sends out a ripple. */
+@keyframes receive {
+  0%, 45%, 100% { opacity: .26; }
+  62% { opacity: .9; }
+}
+@keyframes ripple {
+  0%, 50% { opacity: 0; transform: scale(.92); }
+  61% { opacity: .65; }
+  100% { opacity: 0; transform: scale(1.58); }
+}
+@keyframes hover-stack {
+  50% { transform: translateY(-10px); }
+}
+@keyframes dim-node {
+  50% { opacity: .24; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scan { animation: travel 9s linear infinite; }
+  .tile-lift, .tile-light, .source-tag, .packet {
+    animation-duration: calc(4 * var(--beat));
+    animation-delay: calc(var(--phase) * var(--beat));
+    animation-iteration-count: infinite;
+  }
+  .tile-lift { animation-name: lift-tile; }
+  .tile-light { animation-name: light-tile; }
+  .source-tag { animation-name: show-reference; }
+  .packet { animation-name: send-packet; animation-timing-function: linear; }
+  .core-light { animation: receive var(--beat) ease-in-out infinite; }
+  .core-ring { animation: ripple var(--beat) ease-out infinite; }
+  .core-stack { animation: hover-stack calc(2 * var(--beat)) ease-in-out infinite; }
+  .circuit-node { animation: dim-node 3s ease-in-out infinite; }
+  .circuit-node:nth-child(2n) { animation-delay: -1s; }
+  .circuit-node:nth-child(3n) { animation-delay: -2s; }
+  .hero-art * { animation-play-state: var(--play-state, running); }
+}
+
+@media (max-width: 1080px) {
+  .tag-content { transform: scale(1.2); }
+}
+@media (max-width: 800px) {
+  .hero-art { position: relative; left: auto; top: auto; transform: none; width: min(100vw, 660px); height: auto; margin-block: 4px -10px; pointer-events: none; }
+}
+@media (max-width: 560px) {
+  .hero-art { margin-block: 12px 2px; }
+}
+@media (max-width: 460px) {
+  .tag-content { transform: scale(1.5); }
+}

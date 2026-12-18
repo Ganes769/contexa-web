@@ -39,14 +39,14 @@ export default function SignupDialog({ close }: { close: () => void }) {
         </button>
         {status === 'success' ? (
           <div role="status">
-            <Check className="text-accent" size={32} />
+            <div className="beacon-mark"><Check size={32} /></div>
             <h2 id="signup-title">You’re on the list.</h2>
             <p>We’ll email you when your Contexa invite is ready.</p>
             <button autoFocus className="button primary mt-6 w-full" onClick={close}>Done</button>
           </div>
         ) : (
           <>
-            <img src="/contexa.svg" alt="" width="34" className="brand-mark" />
+            <div className="beacon-mark"><img src="/contexa.svg" alt="" width="29" /></div>
             <h2 id="signup-title">Get early access</h2>
             <p>Join the waitlist to try Contexa with your team’s tools and AI coding assistants.</p>
             <form onSubmit={submit} className="mt-6 flex flex-col gap-2">

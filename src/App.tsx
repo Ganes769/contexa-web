@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion, useInView, useScroll } from 'framer-motion'
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Cable, GitFork, Menu, MessageSquareText,
-  Moon, Pause, Play, Sparkles, Sun, X,
+  ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Menu,
+  Moon, Pause, Play, Plug, Sun, X,
 } from 'lucide-react'
+import useReveal from './useReveal'
+import Comparison from './components/Comparison'
+import HowItWorks from './components/HowItWorks'
+import FlowLines from './components/FlowLines'
 import HeroArt from './components/HeroArt'
 import SignupDialog from './components/SignupDialog'
 import Integrations from './components/Integrations'
@@ -11,6 +15,7 @@ import ToolExample from './components/ToolExample'
 
 const github = 'https://github.com/Ganes769/contexa'
 const nav = [
+  ['Demo', '#problem'],
   ['How it works', '#how-it-works'],
   ['Integrations', '#integrations'],
   ['Tool example', '#tool-example'],
@@ -53,7 +58,9 @@ function ThemeToggle() {
 
 type SignupProps = { signup: () => void }
 
-function Header({ signup }: SignupProps) {
+function Header({ signup, paused, toggle }: SignupProps & { paused: boolean; toggle: () => void }) {
+  const { scrollYProgress } = useScroll()
+  const playbackLabel = paused ? 'Play animation' : 'Pause animation'
   const [open, setOpen] = useState(false)
   useEffect(() => {
     if (!open) return
@@ -84,14 +91,18 @@ function Header({ signup }: SignupProps) {
         <nav id="navigation" className={open ? 'open' : ''} aria-label="Main">
           {nav.map(([name, href]) => (
             <a key={name} href={href} onClick={() => setOpen(false)}>
+              {href === github && <img className="logo-github" src="/logos/github.svg" alt="" width="16" />}
               {name}{href === github && <ArrowUpRight size={15} />}
             </a>
           ))}
         </nav>
         <div className="header-actions flex items-center">
+          <button className="icon-button motion-toggle" onClick={toggle} aria-label={playbackLabel} title={playbackLabel}>
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
           <ThemeToggle />
           <button className="button header-cta" onClick={() => { setOpen(false); signup() }}>
-            Get early access
+            <span>Get early access</span><ArrowUpRight size={16} />
           </button>
           <button className="icon-button menu" id="menu-toggle" aria-controls="navigation"
             aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -99,6 +110,7 @@ function Header({ signup }: SignupProps) {
           </button>
         </div>
       </div>
+      <motion.div className="read-progress" style={{ scaleX: scrollYProgress }} />
     </header>
   )
 }
@@ -111,21 +123,46 @@ function SignupButton({ signup }: SignupProps) {
   )
 }
 
-function Hero({ signup }: SignupProps) {
+function Compatibility() {
+  const reveal = useReveal<HTMLUListElement>()
+  return (
+    <section className="compatibility" aria-labelledby="client-label">
+      <div className="wrap client-row">
+        <h2 id="client-label"><Plug size={19} aria-hidden="true" />Compatible MCP clients</h2>
+        <ul className="client-list" {...reveal}>
+          {clients.map(([id, name], index) => (
+            <li key={id} style={{ animationDelay: `${index * 150}ms` }}>
+              <span><img src={`/logos/${id}.svg`} className={`logo-${id}`} alt="" />{name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Hero({ signup, paused }: SignupProps & { paused: boolean }) {
   const hero = useRef<HTMLDivElement>(null)
   const inView = useInView(hero)
-  const [paused, setPaused] = useState(false)
   return (
-    <section aria-labelledby="headline">
-      <div className="hero relative isolate" ref={hero} data-paused={paused || !inView}>
+    <section className="opening" aria-labelledby="headline">
+      <div className="hero relative isolate" ref={hero} data-active={inView}>
+        <FlowLines />
         <div className="wrap hero-inner">
           <div className="hero-copy">
-            <div className="badge inline-flex items-center"><span />Now in early access</div>
+            <button className="badge inline-flex items-center" onClick={signup}>
+              <span />Now in early access<ArrowRight size={14} />
+            </button>
             <h1 id="headline">
               <span className="headline-line">Your AI knows code.</span>{' '}
-              <span className="headline-line">It’s missing <span className="accent-text">context.</span></span>
+              <span className="headline-line">It’s missing <span className="highlight">
+                <span className="accent-text">context.</span>
+                <svg viewBox="0 0 260 18" fill="none" aria-hidden="true">
+                  <path d="M4 15 Q110 -3 255 8 Q171 5 68 15" pathLength="1" />
+                </svg>
+              </span></span>
             </h1>
-            <p>Contexa is an MCP server that connects pull requests, tickets, and Slack threads so your AI coding assistant understands the decisions behind your code.</p>
+            <p>Contexa connects pull requests, tickets, and Slack threads through MCP so your AI coding assistant can explain the decisions behind your code.</p>
             <div className="hero-buttons flex items-center gap-3.5">
               <SignupButton signup={signup} />
               <a className="button secondary" href="#how-it-works">
@@ -133,138 +170,43 @@ function Hero({ signup }: SignupProps) {
               </a>
             </div>
           </div>
-          <HeroArt />
-          <button className="icon-button motion-toggle" onClick={() => setPaused(!paused)}
-            aria-label={paused ? 'Play animation' : 'Pause animation'} title={paused ? 'Play animation' : 'Pause animation'}>
-            {paused ? <Play size={14} /> : <Pause size={14} />}
-          </button>
+          <HeroArt paused={paused} />
         </div>
       </div>
-      <div className="compatibility">
-        <div className="wrap client-row flex items-center justify-between">
-          <span className="client-label">Works with</span>
-          {clients.map(([id, name]) => (
-            <span className={`client client-${id}`} key={id}>
-              <img src={`/logos/${id}.svg`} alt="" />{name}
-            </span>
-          ))}
-        </div>
-      </div>
+      <Compatibility />
     </section>
   )
 }
 
-const scenarios = [
-  {
-    question: 'Why is the export timeout set to 30 seconds?',
-    before: 'It’s probably a reasonable default for slow network connections.',
-    after: 'Large exports take up to 25 seconds. After three customers hit the old 10-second limit, PR #482 raised it to 30 seconds.',
-    sources: [['github', 'PR #482'], ['linear', 'ENG-217'], ['slack', '#exports']],
-  },
-  {
-    question: 'What’s blocking the SSO rollout?',
-    before: 'The SSO feature flag is disabled. You may need to enable it.',
-    after: 'Security is reviewing how SAML groups map to admin roles. The team agreed to keep the flag off until SEC-84 is closed.',
-    sources: [['jira', 'SEC-84'], ['slack', '#auth-rollout']],
-  },
-]
-
-function Problems() {
-  return (
-    <>
-      <div className="section-title">
-        <span className="eyebrow">The context gap</span>
-        <h2>Same question. Better answers.</h2>
-      </div>
-      <div className="grid gap-5 md:grid-cols-2 md:gap-y-0">
-        {scenarios.map(({ question, before, after, sources }) => (
-          <article className="comparison panel flex flex-col md:row-span-3 md:grid md:grid-rows-subgrid" key={question}>
-            <h3 className="flex items-start gap-3">
-              <MessageSquareText className="mt-1 shrink-0" size={19} />{question}
-            </h3>
-            <div className="before response">
-              <h4>Without Contexa</h4>
-              <p>{before}</p>
-            </div>
-            <div className="after response flex flex-1 flex-col">
-              <h4 className="flex items-center gap-2">
-                <img className="brand-mark" width="16" src="/contexa.svg" alt="" />With Contexa
-              </h4>
-              <p>{after}</p>
-              <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                {sources.map(([source, label]) => (
-                  <span className="reference inline-flex items-center gap-1.5" key={source}>
-                    <img src={`/logos/${source}.svg`} className={`logo-${source}`} alt={source} />
-                    {label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </>
-  )
-}
-
-const steps = [
-  { Icon: Cable, title: 'Connect your tools', text: 'Connect GitHub, Slack, and your issue tracker to Contexa, then add the MCP server to your coding assistant.' },
-  { Icon: GitFork, title: 'Contexa links the context', text: 'Contexa follows ticket IDs, pull request links, and thread references to connect each code change to the discussion behind it.' },
-  { Icon: Sparkles, title: 'Ask your assistant', text: 'Ask a question in your editor and your assistant can cite the original ticket, pull request, and Slack thread in its answer.' },
-]
-
-function HowItWorks() {
-  const reduced = useReducedMotion()
-  return (
-    <>
-      <div className="section-title">
-        <span className="eyebrow">How it works</span>
-        <h2>From scattered tools to one answer.</h2>
-      </div>
-      <ol className="steps grid md:grid-cols-3">
-        {steps.map(({ Icon, title, text }, index) => (
-          <motion.li key={title} initial={reduced ? false : { opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            transition={{ duration: .26, delay: index * .065 }}>
-            <div className="flex items-center justify-between">
-              <span className="step-icon"><Icon size={23} /></span>
-              <span className="step-num font-mono">0{index + 1}</span>
-            </div>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </motion.li>
-        ))}
-      </ol>
-    </>
-  )
-}
-
 function Section({ id, children }: { id: string; children: ReactNode }) {
-  const reduced = useReducedMotion()
+  const section = useRef<HTMLElement>(null)
+  const active = useInView(section)
+  const entered = useInView(section, { once: true, margin: '0px 0px -60px' })
   return (
-    <section id={id} className="page-section">
-      <motion.div className="wrap" initial={reduced ? false : { opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -30px' }}>
-        {children}
-      </motion.div>
+    <section ref={section} id={id} className="page-section" data-active={active} data-entered={entered}>
+      <div className="wrap">{children}</div>
     </section>
   )
 }
 
 function Footer({ signup }: SignupProps) {
+  const reveal = useReveal<HTMLDivElement>()
   return (
     <footer>
       <Section id="early-access">
+        <FlowLines />
+        <div className="beacon-mark" aria-hidden="true"><img width="42" src="/contexa.svg" alt="" /></div>
         <h2>Give your AI the <span className="accent-text">full context.</span></h2>
         <p>Join the waitlist for early access to Contexa.</p>
         <SignupButton signup={signup} />
       </Section>
-      <div className="wrap footer-bar flex flex-wrap items-center justify-between">
+      <div className="wrap footer-bar flex flex-wrap items-center justify-between" {...reveal}>
         <Brand />
         <div className="flex items-center gap-7">
           <a href={github}>GitHub <ArrowUpRight size={14} /></a>
           <a href="#tool-example" title="MCP tool example">Docs</a>
           <a href={`mailto:${import.meta.env.VITE_CONTACT_EMAIL || 'hello@contexa.dev'}`}>Contact</a>
+          <a href="#home" className="back-top" aria-label="Back to top"><ArrowUp size={17} /></a>
         </div>
       </div>
     </footer>
@@ -272,15 +214,16 @@ function Footer({ signup }: SignupProps) {
 }
 
 export default function App() {
+  const [paused, setPaused] = useState(false)
   const [joining, setJoining] = useState(false)
   const signup = () => setJoining(true)
   return (
-    <div id="home">
+    <div id="home" data-paused={paused}>
       <a href="#main" className="skip-link">Skip to content</a>
-      <Header signup={signup} />
+      <Header signup={signup} paused={paused} toggle={() => setPaused(!paused)} />
       <main id="main">
-        <Hero signup={signup} />
-        <Section id="problem"><Problems /></Section>
+        <Hero signup={signup} paused={paused || joining} />
+        <Section id="problem"><Comparison /></Section>
         <Section id="how-it-works"><HowItWorks /></Section>
         <Section id="integrations"><Integrations /></Section>
         <Section id="tool-example"><ToolExample /></Section>

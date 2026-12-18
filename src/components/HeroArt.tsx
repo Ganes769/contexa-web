@@ -1,4 +1,7 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import type { CSSProperties, PointerEvent } from 'react'
+import { motion, useReducedMotion, useSpring } from 'framer-motion'
+import { CircleDot, GitPullRequest, MessageSquareText, SquareCheck } from 'lucide-react'
+import './HeroArt.css'
 
 /** Isometric drawing. Both the core and the four sources share the same bevels. */
 const face = 'M-19-69 Q0-80 19-69 L117-12 Q137 0 117 12 L19 69 Q0 80-19 69 L-117 12 Q-137 0-117-12Z'
@@ -61,6 +64,16 @@ function Bevels() {
         <stop stopColor="#3bffd7" stopOpacity=".6" />
         <stop offset="1" stopColor="#26fcd8" stopOpacity="0" />
       </radialGradient>
+      <linearGradient id="trace-fade">
+        <stop stopColor="var(--beam)" stopOpacity="0" />
+        <stop offset=".2" stopColor="var(--beam)" stopOpacity=".24" />
+        <stop offset=".5" stopColor="var(--beam)" />
+      </linearGradient>
+      <linearGradient id="packet">
+        <stop stopColor="var(--beam)" stopOpacity="0" />
+        <stop offset=".8" stopColor="var(--beam)" />
+        <stop offset="1" stopColor="var(--spark)" />
+      </linearGradient>
       <filter id="blur" x="-80%" y="-80%" width="260%" height="260%">
         <feGaussianBlur stdDeviation="12" />
       </filter>
@@ -77,21 +90,58 @@ function Bevels() {
   )
 }
 
-function Source({ x, y, name, size }: { x: number; y: number; name: string; size: number }) {
+const sources = [
+  { name: 'github', size: 56, x: 130, y: 155, label: 'PR #482', Icon: GitPullRequest },
+  { name: 'slack', size: 53, x: 610, y: 155, label: '#exports', Icon: MessageSquareText },
+  { name: 'jira', size: 72, x: 610, y: 430, label: 'SEC-84', Icon: SquareCheck },
+  { name: 'linear', size: 55, x: 130, y: 430, label: 'ENG-217', Icon: CircleDot },
+]
+
+function Source({ name, size, x, y, label, Icon }: typeof sources[number]) {
+  const upper = y < 322
+  const angle = upper ? 30 : -30
+  const line = upper ? 'M-156 -120 0 -30V0L240 137' : 'M-156 114 0 24V0L240 -138'
   return (
     <g transform={`translate(${x} ${y})`}>
+      <g transform={`translate(0 30) scale(${x < 370 ? 1 : -1} 1)`}>
+        <path d={line} stroke="url(#trace-fade)" strokeWidth="7" filter="url(#bloom)" opacity=".22" />
+        <path d={line} stroke="url(#trace-fade)" strokeWidth="1.6" />
+        <g transform={`rotate(${angle})`}>
+          <g className="packet">
+            <path d="M-72 0H0" stroke="url(#packet)" strokeWidth="4" />
+            <circle r="18" fill="url(#glow)" />
+            <circle r="4" fill="var(--spark)" />
+          </g>
+        </g>
+      </g>
       <g transform="scale(.59 .62)">
         <path d={face} transform="translate(0 47)" fill="var(--chip-shadow)" filter="url(#blur)" />
-        <path d={face} transform="translate(0 43)" fill="none" stroke="var(--trace)" strokeWidth="1.25" />
-        <path d={edge} transform="translate(0 32)" stroke="#50ffde" strokeWidth="6" fill="none" filter="url(#blur)" opacity=".48" />
-        <use href="#platform" />
+        <path d={face} transform="translate(0 43)" stroke="var(--trace)" strokeWidth="1.25" />
+        <path d={edge} transform="translate(0 32)" stroke="#50ffde" strokeWidth="6" filter="url(#blur)" opacity=".48" />
+        <path className="tile-light" d={edge} transform="translate(0 23)" stroke="#50ffde" strokeWidth="10" filter="url(#bloom)" />
       </g>
-      <image
-        href={`/logos/${name}.svg`}
-        className={`tile-logo logo-${name}`}
-        x={-size / 2} y={-size / 2} width={size} height={size}
-        transform="scale(1 .79)"
-      />
+      <g className="tile-lift">
+        <g transform="scale(.59 .62)">
+          <use href="#platform" />
+          <path className="tile-light" d={face} stroke="url(#chip-rim)" strokeWidth="3" />
+        </g>
+        <image
+          href={`/logos/${name}.svg`}
+          className={`tile-logo logo-${name}`}
+          x={-size / 2} y={-size / 2} width={size} height={size}
+          transform="scale(1 .79)"
+        />
+      </g>
+      <g transform={`translate(0 ${upper ? -99 : 108})`}>
+        <g className="source-tag">
+          <path d={upper ? 'M0 17v18' : 'M0 -17v-16'} stroke="var(--beam)" strokeWidth="1.5" />
+          <g className="tag-content">
+            <rect x="-66" y="-18" width="132" height="36" rx="9" fill="var(--surface)" stroke="var(--beam)" strokeOpacity=".48" />
+            <Icon x="-52" y="-9" width="18" height="18" color="var(--accent)" />
+            <text x="13" y="5.5" textAnchor="middle" fill="var(--fg)">{label}</text>
+          </g>
+        </g>
+      </g>
     </g>
   )
 }
@@ -102,44 +152,42 @@ function Core() {
       <ellipse cy="77" rx="218" ry="135" fill="url(#glow)" opacity=".33" />
       <path d={face} transform="translate(0 124) scale(1.06)" fill="var(--chip-shadow)" filter="url(#blur)" />
       <path d={face} transform="translate(0 118) scale(1.11)" fill="none" stroke="var(--trace)" />
-      <use href="#platform" y="86" />
-      {[63, 22].map((offset) => (
-        <g key={offset} transform={`translate(0 ${offset})`}>
-          <g transform="translate(0 1) scale(.95 1)">
-            <path d={side} stroke="#78ffe4" fill="url(#glass)" />
-            <path d={edge} transform="translate(0 15)" stroke="#32ffcd" strokeWidth="26" fill="none" filter="url(#blur)" />
-            <path d={edge} transform="translate(0 16)" stroke="#62ffda" strokeWidth="6" fill="none" filter="url(#bloom)" />
-            <path d={edge} transform="translate(0 17)" stroke="#c4fff3" strokeWidth="2" fill="none" />
+      <g transform="translate(0 118)">
+        <path className="core-ring" d={face} stroke="var(--beam)" strokeWidth="1.4" />
+      </g>
+      <g className="core-stack">
+        <use href="#platform" y="86" />
+        {[63, 22].map((offset) => (
+          <g key={offset} transform={`translate(0 ${offset})`}>
+            <g transform="translate(0 1) scale(.95 1)">
+              <path d={side} stroke="#78ffe4" fill="url(#glass)" />
+              <path d={edge} transform="translate(0 15)" stroke="#32ffcd" strokeWidth="26" fill="none" filter="url(#blur)" />
+              <path d={edge} transform="translate(0 16)" stroke="#62ffda" strokeWidth="6" fill="none" filter="url(#bloom)" />
+              <path d={edge} transform="translate(0 17)" stroke="#c4fff3" strokeWidth="2" fill="none" />
+            </g>
+            <use href="#platform" y="-22" />
+            <path d={side} transform="translate(0 -22)" fill="url(#glass)" opacity=".14" />
+            <path d={edge} transform="translate(0 -2)" stroke="#6fffe5" strokeWidth=".9" fill="none" />
+            <g transform="matrix(1 .58 0 1 -104 -5)">
+              {[0, 8, 16].map((x) => <circle key={x} cx={x} cy="0" r="1.8" fill="#61ffdc" />)}
+            </g>
+            <g transform="matrix(1 -.58 0 1 67 17)">
+              <path d="M0 0H38" stroke="#060f10" strokeDasharray="2 3" strokeWidth="9" />
+            </g>
           </g>
-          <use href="#platform" y="-22" />
-          <path d={side} transform="translate(0 -22)" fill="url(#glass)" opacity=".14" />
-          <path d={edge} transform="translate(0 -2)" stroke="#6fffe5" strokeWidth=".9" fill="none" />
-          <g transform="matrix(1 .58 0 1 -104 -5)">
-            {[0, 8, 16].map((x) => <circle key={x} cx={x} cy="0" r="1.8" fill="#61ffdc" />)}
-          </g>
-          <g transform="matrix(1 -.58 0 1 67 17)">
-            <path d="M0 0H38" stroke="#060f10" strokeDasharray="2 3" strokeWidth="9" />
-          </g>
+        ))}
+        <path d={face} fill="url(#chip)" stroke="url(#chip-rim)" strokeWidth="1.65" />
+        <path d={face} transform="scale(.945)" fill="none" stroke="#b5ffef" strokeOpacity=".24" />
+        <path d={face} transform="scale(.9)" fill="none" stroke="#b5ffef" strokeOpacity=".14" strokeDasharray="1 5" />
+        <ellipse className="core-light" rx="112" ry="64" fill="url(#glow)" opacity=".32" />
+        <g transform="translate(-44 -34) scale(1 .685)">
+          <image href="/contexa.svg" width="88" height="97" opacity=".6" filter="url(#blur)" />
+          <image href="/contexa.svg" width="88" height="97" className="core-logo" />
         </g>
-      ))}
-      <path d={face} fill="url(#chip)" stroke="url(#chip-rim)" strokeWidth="1.65" />
-      <path d={face} transform="scale(.945)" fill="none" stroke="#b5ffef" strokeOpacity=".24" />
-      <path d={face} transform="scale(.9)" fill="none" stroke="#b5ffef" strokeOpacity=".14" strokeDasharray="1 5" />
-      <ellipse rx="92" ry="49" fill="url(#glow)" opacity=".32" />
-      <g transform="translate(-44 -34) scale(1 .685)">
-        <image href="/contexa.svg" width="88" height="97" opacity=".6" filter="url(#blur)" />
-        <image href="/contexa.svg" width="88" height="97" className="core-logo" />
       </g>
     </g>
   )
 }
-
-const traces = [
-  'M-26 62 130 152 130 183 370 322',
-  'M766 62 610 152 610 183 370 322',
-  'M-26 575 130 485 130 461 370 322',
-  'M766 575 610 485 610 461 370 322',
-]
 
 const circuit = [
   'M-10 172 55 209H114L195 256H239L370 332',
@@ -154,7 +202,6 @@ const circuit = [
 ]
 
 function Circuit() {
-  const reduced = useReducedMotion()
   return (
     <>
       <defs>
@@ -179,25 +226,9 @@ function Circuit() {
             ))}
           </g>
         ))}
-        <g fill="none" strokeLinejoin="round">
-          {traces.map((path, i) => (
-            <g key={path}>
-              <path d={path} stroke="var(--beam)" strokeWidth="7" filter="url(#bloom)" opacity=".22" />
-              <path d={path} stroke="var(--beam)" strokeWidth="1.6" />
-              {!reduced && (
-                <motion.path d={path} stroke="var(--spark)" strokeWidth="2.7"
-                  strokeDasharray="18 600" strokeLinecap="round"
-                  initial={{ opacity: 0, strokeDashoffset: -232 }}
-                  whileInView={{ opacity: [0, 1, 0], strokeDashoffset: -368 }}
-                  transition={{ duration: .39, ease: 'linear', delay: i * 1.2, repeat: Infinity, repeatDelay: 4.41 }}
-                />
-              )}
-            </g>
-          ))}
-        </g>
         {[[81, 209], [186, 254], [82, 338], [213, 417], [268, 444], [313, 105],
           [458, 179], [525, 230], [682, 266], [657, 338], [552, 401], [440, 473], [278, 145]].map(([x, y]) => (
-          <g key={x} transform={`translate(${x} ${y})`}>
+          <g className="circuit-node" key={x} transform={`translate(${x} ${y})`}>
             <circle r="14" fill="url(#glow)" opacity=".55" />
             <circle r="2.8" fill="var(--beam)" />
             <circle r="1.5" fill="var(--spark)" />
@@ -208,16 +239,36 @@ function Circuit() {
   )
 }
 
-export default function HeroArt() {
+export default function HeroArt({ paused }: { paused: boolean }) {
+  const reduced = useReducedMotion()
+  const x = useSpring(0, { stiffness: 95, damping: 18 })
+  const y = useSpring(0, { stiffness: 95, damping: 18 })
+
+  function follow(event: PointerEvent<SVGSVGElement>) {
+    if (event.pointerType !== 'mouse' || reduced || paused) return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    x.set(((event.clientX - bounds.left) / bounds.width - .5) * 26)
+    y.set(((event.clientY - bounds.top) / bounds.height - .5) * 18)
+  }
+
   return (
-    <svg className="hero-art" viewBox="0 0 740 620" fill="none" aria-hidden="true">
+    <svg className="hero-art" viewBox="0 0 740 620" fill="none" aria-hidden="true"
+      onPointerMove={follow} onPointerLeave={() => { x.set(0); y.set(0) }}>
       <Bevels />
       <Circuit />
-      <Source x={130} y={155} name="github" size={56} />
-      <Source x={610} y={155} name="slack" size={53} />
-      <Source x={130} y={430} name="linear" size={55} />
-      <Source x={610} y={430} name="jira" size={72} />
-      <Core />
+      <motion.g style={{ x, y }}>
+        <g transform="translate(370 320) scale(1 .58)">
+          <circle r="206" stroke="var(--trace)" strokeDasharray="2 8" strokeWidth="2" />
+          <circle r="184" stroke="var(--trace)" />
+          <circle className="scan" r="184" pathLength="100" stroke="var(--beam)" strokeWidth="2" strokeDasharray="7 43" />
+        </g>
+        {sources.map((source, index) => (
+          <g key={source.name} style={{ '--phase': index } as CSSProperties}>
+            <Source {...source} />
+          </g>
+        ))}
+        <Core />
+      </motion.g>
     </svg>
   )
 }
