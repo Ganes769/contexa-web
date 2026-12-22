@@ -327,6 +327,14 @@ dialog::backdrop { background: #02070acc; backdrop-filter: blur(6px); }
 .signup input { border-radius: 8px; border: 1px solid var(--border); background: var(--bg); padding: 11px 13px; }
 .signup input:focus { outline: 1px solid var(--accent); outline-offset: 1px; }
 
+/* Leave room for the client strip on short, wide displays. */
+@media (min-width: 1001px) and (min-aspect-ratio: 2/1) {
+  :root { --header: clamp(68px, 9svh, 100px); }
+  .hero-copy { padding-block: clamp(30px, 4.5svh, 64px); }
+  h1 { font-size: clamp(48px, min(5.24vw, 12svh), 150px); margin-block: .26em .36em; }
+  .client-row { min-height: clamp(88px, 12svh, 144px); padding-block: 20px; }
+}
+
 /* Tablets and phones */
 @media (max-width: 1080px) {
   nav { gap: 22px; margin-left: 0; }

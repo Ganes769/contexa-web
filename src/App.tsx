@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useInView, useScroll } from 'framer-motion'
 import {
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Menu,
-  Moon, Pause, Play, Plug, Sun, X,
+  Pause, Play, Plug, X,
 } from 'lucide-react'
 import useReveal from './useReveal'
 import Comparison from './components/Comparison'
@@ -12,6 +12,8 @@ import HeroArt from './components/HeroArt'
 import SignupDialog from './components/SignupDialog'
 import Integrations from './components/Integrations'
 import ToolExample from './components/ToolExample'
+import Docs from './components/Docs'
+import { Brand, ThemeToggle } from './components/SiteChrome'
 
 const github = 'https://github.com/Ganes769/contexa'
 const nav = [
@@ -19,6 +21,7 @@ const nav = [
   ['How it works', '#how-it-works'],
   ['Integrations', '#integrations'],
   ['Tool example', '#tool-example'],
+  ['Docs', '/docs'],
   ['GitHub', github],
 ]
 
@@ -29,32 +32,6 @@ const clients = [
   ['codex', 'Codex'],
   ['windsurf', 'Windsurf'],
 ]
-
-function Brand() {
-  return (
-    <a className="brand inline-flex items-center" href="#home" aria-label="Contexa home">
-      <img className="brand-mark" src="/contexa.svg" width="30" height="33" alt="" />
-      Contexa
-    </a>
-  )
-}
-
-function ThemeToggle() {
-  const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
-  function toggle() {
-    const theme = light ? 'dark' : 'light'
-    document.documentElement.dataset.theme = theme
-    setLight(!light)
-    try { localStorage.setItem('contexa-theme', theme) } catch { /* Storage may be disabled. */ }
-  }
-
-  const label = light ? 'Switch to dark mode' : 'Switch to light mode'
-  return (
-    <button className="icon-button" onClick={toggle} aria-label={label} title={label}>
-      {light ? <Moon size={20} /> : <Sun size={20} />}
-    </button>
-  )
-}
 
 type SignupProps = { signup: () => void }
 
@@ -204,7 +181,7 @@ function Footer({ signup }: SignupProps) {
         <Brand />
         <div className="flex items-center gap-7">
           <a href={github}>GitHub <ArrowUpRight size={14} /></a>
-          <a href="#tool-example" title="MCP tool example">Docs</a>
+          <a href="/docs">Docs</a>
           <a href={`mailto:${import.meta.env.VITE_CONTACT_EMAIL || 'hello@contexa.dev'}`}>Contact</a>
           <a href="#home" className="back-top" aria-label="Back to top"><ArrowUp size={17} /></a>
         </div>
@@ -214,6 +191,11 @@ function Footer({ signup }: SignupProps) {
 }
 
 export default function App() {
+  if (window.location.pathname.replace(/\/+$/, '') === '/docs') return <Docs />
+  return <Home />
+}
+
+function Home() {
   const [paused, setPaused] = useState(false)
   const [joining, setJoining] = useState(false)
   const signup = () => setJoining(true)

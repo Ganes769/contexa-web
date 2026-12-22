@@ -135,6 +135,7 @@
   #integrations .wrap { display: flex; flex-direction: column; align-items: stretch; }
   #integrations .section-title { align-self: start; }
   .network { height: clamp(252px, 60vw, 460px); margin-top: 12px; }
+  .orbits { width: clamp(166px, 39vw, 300px); }
   .integration-description { align-self: stretch; margin-top: 4px; }
 }
 @media (max-width: 520px) {
