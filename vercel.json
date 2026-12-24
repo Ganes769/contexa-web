@@ -3,6 +3,11 @@
   "rewrites": [
     { "source": "/auth/:path*", "destination": "https://contexa.ganesh-mcp.workers.dev/auth/:path*" },
     { "source": "/api/context", "destination": "https://contexa.ganesh-mcp.workers.dev/api/context" },
+    { "source": "/mcp", "destination": "https://contexa.ganesh-mcp.workers.dev/mcp" },
+    { "source": "/authorize", "destination": "https://contexa.ganesh-mcp.workers.dev/authorize" },
+    { "source": "/oauth/:path*", "destination": "https://contexa.ganesh-mcp.workers.dev/oauth/:path*" },
+    { "source": "/.well-known/oauth-protected-resource/:path*", "destination": "https://contexa.ganesh-mcp.workers.dev/.well-known/oauth-protected-resource/:path*" },
+    { "source": "/.well-known/oauth-authorization-server", "destination": "https://contexa.ganesh-mcp.workers.dev/.well-known/oauth-authorization-server" },
     { "source": "/docs", "destination": "/index.html" }
   ]
 }

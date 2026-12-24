@@ -116,7 +116,7 @@ function Doc({ id, eyebrow, children }: { id: string; eyebrow?: string; children
   )
 }
 
-const keyCommand = `grep '^MCP_API_KEY=' .dev.vars | cut -d= -f2- | tr -d '"'`
+const mcpUrl = 'https://contexa-web-alpha.vercel.app/mcp'
 
 /* ---------- Content ---------- */
 
@@ -127,47 +127,31 @@ function Content() {
         <p className="lead">Contexa is an MCP server that explains the context behind code: why a file exists, what a pull request changed, and the history behind a topic.</p>
         <p>Your AI coding assistant can read your code, but not the discussion that shaped it. Contexa reads pull requests, issues, reviews and commit history from GitHub through a GitHub App. It returns that evidence to your MCP client with instructions for an answer grounded in it, with citations.</p>
         <div className="card-grid">
-          <a className="doc-card" href="#quickstart"><Rocket size={20} /><strong>Quickstart</strong><span>Run Contexa locally and connect Claude Code.</span></a>
+          <a className="doc-card" href="#quickstart"><Rocket size={20} /><strong>Quickstart</strong><span>Connect Claude Code and sign in with GitHub.</span></a>
           <a className="doc-card" href="#explain-context"><BookOpen size={20} /><strong>Tool reference</strong><span>Inputs, query types and response format.</span></a>
           <a className="doc-card" href="#deploy"><Server size={20} /><strong>Deploy</strong><span>Host Contexa on Cloudflare Workers.</span></a>
           <a className="doc-card" href="#troubleshooting"><LifeBuoy size={20} /><strong>Troubleshooting</strong><span>Fix common connection and access errors.</span></a>
         </div>
-        <Callout title="Early access">
-          <p>Contexa is self-hosted during early access. You run your own server on Cloudflare Workers with your own GitHub App, so your code and discussion never pass through a shared service.</p>
+        <Callout title="Sign in with GitHub">
+          <p>Connect your assistant to <code>{mcpUrl}</code> and sign in with GitHub. Contexa reads only the repositories your GitHub account can read. No API key is needed. To run your own server instead, see <a href="#github-app">Self-hosting</a>.</p>
         </Callout>
       </Doc>
 
       <Doc id="quickstart">
-        <p>Run Contexa on your machine and ask Claude Code about a pull request. This takes about 10 minutes. You need Node.js 22 or newer, a GitHub account and the <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noreferrer">Claude Code</a> CLI.</p>
+        <p>Connect Claude Code to Contexa and ask about a pull request. You need a GitHub account and the <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noreferrer">Claude Code</a> CLI.</p>
         <ol className="steps-list">
           <li>
-            <h3>Clone and install</h3>
-            <Code>{`git clone ${github}.git
-cd contexa
-npm install`}</Code>
+            <h3>Add the server</h3>
+            <Code>{`claude mcp add --transport http contexa ${mcpUrl}`}</Code>
           </li>
           <li>
-            <h3>Create a GitHub App</h3>
-            <p>Follow <a href="#github-app">Create the GitHub App</a>. Note the App ID and installation ID, and convert the private key to PKCS#8.</p>
-          </li>
-          <li>
-            <h3>Add your credentials</h3>
-            <p>Create <code>.dev.vars</code> in the project root as described in <a href="#configuration">Configuration</a>.</p>
-          </li>
-          <li>
-            <h3>Start the server</h3>
-            <Code>npm run dev</Code>
-            <p>The server listens at <code>http://localhost:8787/mcp</code>.</p>
-          </li>
-          <li>
-            <h3>Connect Claude Code</h3>
-            <Code>{`claude mcp add --transport http contexa-local http://localhost:8787/mcp \\
-  --header "Authorization: Bearer $(${keyCommand})"`}</Code>
+            <h3>Sign in with GitHub</h3>
+            <p>In Claude Code, run <code>/mcp</code>, choose <code>contexa</code> and authenticate. Your browser opens a Contexa page. Choose <b>Allow and sign in with GitHub</b>, then approve on GitHub.</p>
           </li>
           <li>
             <h3>Ask a question</h3>
             <p>Start a new Claude Code conversation and ask:</p>
-            <blockquote>Use explain_context to explain PR 1</blockquote>
+            <blockquote>Use explain_context to explain PR 1 in owner/repo</blockquote>
           </li>
         </ol>
       </Doc>
@@ -175,9 +159,9 @@ npm install`}</Code>
       <Doc id="how-it-works">
         <p>Contexa runs as a Cloudflare Worker that speaks MCP over Streamable HTTP. One call from your assistant follows four steps:</p>
         <ol className="flow">
-          <li><b>Authenticate.</b> The Worker checks the API key in the header or URL. Requests without a valid key get <code>401</code>.</li>
+          <li><b>Authenticate.</b> The Worker checks the OAuth token your assistant got when you signed in with GitHub. Requests without one get <code>401</code>, which tells the assistant where to sign in.</li>
           <li><b>Resolve the query.</b> Contexa reads <code>query</code> as an issue, a pull request, a file path or a search topic. See <a href="#queries">Query types</a>.</li>
-          <li><b>Gather evidence.</b> It reads from GitHub as your GitHub App, with read-only permissions, and truncates long text to keep responses small.</li>
+          <li><b>Gather evidence.</b> It reads from GitHub as you, with your GitHub permissions, and truncates long text to keep responses small.</li>
           <li><b>Return instructions and evidence.</b> Your assistant gets the evidence with rules for the answer: cite sources, label inferences and state what is unknown.</li>
         </ol>
         <p>Contexa does not call a language model. Your assistant writes the explanation, so it can also check the evidence against the current code in your editor.</p>
@@ -231,58 +215,34 @@ npm install`}</Code>
       </Doc>
 
       <Doc id="claude-code" eyebrow="Connect a client">
-        <p>Claude Code sends the key in a header. Add the server with the URL of your local or deployed Worker:</p>
-        <Code title="Local server">{`claude mcp add --transport http contexa-local http://localhost:8787/mcp \\
-  --header "Authorization: Bearer $(${keyCommand})"`}</Code>
-        <Code title="Deployed server">{`claude mcp add --transport http contexa https://contexa.<your-subdomain>.workers.dev/mcp \\
-  --header "Authorization: Bearer <MCP_API_KEY>"`}</Code>
-        <p>Run <code>claude mcp list</code> and check that the server shows as connected. Then start a new conversation.</p>
+        <p>Add the server by its URL, then sign in:</p>
+        <Code>{`claude mcp add --transport http contexa ${mcpUrl}`}</Code>
+        <p>Run <code>/mcp</code> in Claude Code, choose <code>contexa</code> and authenticate. After you approve on GitHub, <code>claude mcp list</code> shows the server as connected. Then start a new conversation.</p>
       </Doc>
 
       <Doc id="claude-ai">
-        <p>claude.ai connectors can’t send custom headers, so put the key in the URL.</p>
         <ol>
           <li>Open <b>Settings → Connectors → Add custom connector</b>.</li>
-          <li>Enter <code>{'https://contexa.<your-subdomain>.workers.dev/mcp?key=<MCP_API_KEY>'}</code> as the URL. Leave the OAuth fields empty.</li>
-          <li>Start a new chat, turn on the connector and ask: “Use explain_context to explain PR 1”.</li>
+          <li>Enter <code>{mcpUrl}</code> as the URL. Leave the OAuth fields empty.</li>
+          <li>Choose <b>Connect</b>, then <b>Allow and sign in with GitHub</b> on the Contexa page, and approve on GitHub.</li>
+          <li>Start a new chat, turn on the connector and ask: “Use explain_context to explain PR 1 in owner/repo”.</li>
         </ol>
-        <p>claude.ai can only reach a deployed server, not <code>localhost</code>. If you change the URL or key, remove the connector and add it again.</p>
-        <Callout tone="warning" title="Treat the URL like a password">
-          <p>Anyone with a URL that includes the key can read every repository your GitHub App can access. Don’t paste it into shared documents or tickets.</p>
-        </Callout>
       </Doc>
 
       <Doc id="mcp-inspector">
-        <p>Use MCP Inspector to call the tool directly while you develop.</p>
+        <p>Use MCP Inspector to call the tool directly.</p>
         <Code>npx @modelcontextprotocol/inspector</Code>
         <ol>
-          <li>Set <b>Transport Type</b> to <b>Streamable HTTP</b>.</li>
-          <li>Enter <code>{'http://localhost:8787/mcp?key=<MCP_API_KEY>'}</code>. Alternatively, enter the URL without the key and under <b>Authentication</b>, set <b>Header Name</b> to <code>Authorization</code> and <b>Bearer Token</b> to your key.</li>
-          <li>Click <b>Connect</b>, open <b>Tools → List Tools</b> and choose <code>explain_context</code>.</li>
-          <li>Enter a <code>query</code> such as <code>PR 1</code> and click <b>Run Tool</b>.</li>
+          <li>Set <b>Transport Type</b> to <b>Streamable HTTP</b> and enter <code>{mcpUrl}</code>.</li>
+          <li>Click <b>Connect</b> and sign in with GitHub when the Inspector opens the browser.</li>
+          <li>Open <b>Tools → List Tools</b> and choose <code>explain_context</code>.</li>
+          <li>Enter a <code>query</code> such as <code>PR 1</code> and a <code>repo</code>, and click <b>Run Tool</b>.</li>
         </ol>
-        <p>A working connection shows <code>POST /mcp</code> with status 200, and no <code>Discovery</code> or <code>Registration</code> requests.</p>
       </Doc>
 
       <Doc id="curl">
-        <p>Any MCP client that supports Streamable HTTP can connect, including Cursor, GitHub Copilot, Codex and Windsurf. Give it the server URL and send the key either as a <code>Authorization: Bearer</code> header or as the <code>key</code> URL parameter. See your client’s documentation for where to add a remote server.</p>
-        <p>To test with curl:</p>
-        <Code title="Call the server with curl">{`KEY=$(${keyCommand})
-call() {
-  curl -sS --compressed "http://localhost:8787/mcp?key=$KEY" \\
-    -H 'Content-Type: application/json' \\
-    -H 'Accept: application/json, text/event-stream' \\
-    -d "$1"
-}
-
-# List tools
-call '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
-
-# Explain a pull request in the default repository
-call '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"explain_context","arguments":{"query":"PR 1"}}}'
-
-# Explain a file in another repository
-call '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"explain_context","arguments":{"query":"README.md","repo":"another-repo"}}}'`}</Code>
+        <p>Any MCP client that supports Streamable HTTP and OAuth sign-in can connect, including Cursor, GitHub Copilot, Codex and Windsurf. Give it <code>{mcpUrl}</code>. It registers itself, opens your browser to sign in with GitHub, and then sends its token with each request. See your client’s documentation for where to add a remote server.</p>
+        <p>Contexa follows the <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noreferrer">MCP authorization spec</a>. Clients discover it from the <code>401</code> response at <code>/mcp</code>, which points to <code>/.well-known/oauth-protected-resource/mcp</code>.</p>
       </Doc>
 
       <Doc id="github-app" eyebrow="Self-hosting">
@@ -308,7 +268,8 @@ call '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"explain_co
           [<code>GITHUB_INSTALLATION_ID</code>, 'The number at the end of the installation page URL.'],
           [<code>GITHUB_ALLOWED_OWNER</code>, <>Default owner when <code>repo</code> is omitted or has no owner.</>],
           [<code>GITHUB_ALLOWED_REPO</code>, <>Default repository when <code>repo</code> is omitted.</>],
-          [<code>MCP_API_KEY</code>, <>The key clients must send. Generate one with <code>openssl rand -hex 32</code>.</>],
+          [<code>GITHUB_CLIENT_ID</code>, 'The GitHub App’s client ID, for GitHub sign-in.'],
+          [<code>GITHUB_CLIENT_SECRET</code>, 'A client secret generated in the GitHub App’s settings.'],
           [<code>GITHUB_PRIVATE_KEY</code>, 'The PKCS#8 private key, on one line in .dev.vars.'],
           [<code>GITHUB_WEBHOOK_SECRET</code>, <>The webhook secret. Only needed for <a href="#webhooks">webhook snapshots</a> but listed as required in <code>wrangler.jsonc</code>.</>],
         ]} />
@@ -316,7 +277,8 @@ call '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"explain_co
 GITHUB_INSTALLATION_ID="12345678"
 GITHUB_ALLOWED_OWNER="your-github-username"
 GITHUB_ALLOWED_REPO="your-default-repo"
-MCP_API_KEY="<output of: openssl rand -hex 32>"`}</Code>
+GITHUB_CLIENT_ID="your-client-id"
+GITHUB_CLIENT_SECRET="your-client-secret"`}</Code>
         <p>Append the private key on a single line:</p>
         <Code>{`printf 'GITHUB_PRIVATE_KEY="%s"\\n' "$(awk '{printf "%s\\\\n", $0}' ~/github-app-pkcs8.pem)" >> .dev.vars`}</Code>
         <Callout title=".dev.vars is git-ignored">
@@ -329,8 +291,7 @@ MCP_API_KEY="<output of: openssl rand -hex 32>"`}</Code>
 npx wrangler types
 npm run type-check
 npm run dev`}</Code>
-        <p>The server runs at <code>http://localhost:8787/mcp</code>. To print a URL that includes your key:</p>
-        <Code>{`echo "http://localhost:8787/mcp?key=$(${keyCommand})"`}</Code>
+        <p>The server runs at <code>http://localhost:8787/mcp</code>. Add it with <code>claude mcp add --transport http contexa-local http://localhost:8787/mcp</code> and sign in with GitHub. The GitHub App needs <code>http://localhost:8787/oauth/github/callback</code> as a callback URL.</p>
         <p>Run the tests with <code>npm test</code>.</p>
       </Doc>
 
@@ -340,12 +301,13 @@ npm run dev`}</Code>
 npx wrangler secret put GITHUB_INSTALLATION_ID
 npx wrangler secret put GITHUB_ALLOWED_OWNER
 npx wrangler secret put GITHUB_ALLOWED_REPO
-npx wrangler secret put MCP_API_KEY
+npx wrangler secret put GITHUB_CLIENT_ID
+npx wrangler secret put GITHUB_CLIENT_SECRET
 npx wrangler secret put GITHUB_WEBHOOK_SECRET
 npx wrangler secret put GITHUB_PRIVATE_KEY < ~/github-app-pkcs8.pem
 
 npm run deploy`}</Code>
-        <p>Run <code>npx wrangler secret list</code> to check that all seven names are set. Your server is then available at <code>{'https://contexa.<your-subdomain>.workers.dev/mcp'}</code>.</p>
+        <p>Run <code>npx wrangler secret list</code> to check that all eight names are set. Your server is then available at <code>{'https://contexa.<your-subdomain>.workers.dev/mcp'}</code>.</p>
         <Callout title="Continuous deployment">
           <p>Pushes and merges to <code>main</code> deploy automatically through <code>.github/workflows/deploy.yml</code>.</p>
         </Callout>
@@ -365,27 +327,25 @@ npm run deploy`}</Code>
       </Doc>
 
       <Doc id="authentication" eyebrow="Reference">
-        <p>Every request to <code>/mcp</code> must include <code>MCP_API_KEY</code> in one of two ways:</p>
-        <Table head={['Method', 'Format', 'Use with']} rows={[
-          ['Header', <code>{'Authorization: Bearer <MCP_API_KEY>'}</code>, 'Claude Code, curl, MCP Inspector and most clients'],
-          ['URL parameter', <code>{'/mcp?key=<MCP_API_KEY>'}</code>, 'claude.ai connectors and clients that can’t send headers'],
+        <p>Contexa uses OAuth. You sign in with GitHub, and your assistant gets a Contexa token that it sends with every request to <code>/mcp</code>. There is no API key.</p>
+        <Table head={['Step', 'What happens']} rows={[
+          ['Discovery', <>A request without a token gets <code>401</code> with a <code>WWW-Authenticate</code> header pointing to <code>/.well-known/oauth-protected-resource/mcp</code>.</>],
+          ['Registration', <>The client registers itself at <code>/oauth/register</code>.</>],
+          ['Consent', <>A Contexa page names the app that asked and where access will be sent. Choose <b>Allow and sign in with GitHub</b> or <b>Deny</b>.</>],
+          ['GitHub sign-in', 'You approve on GitHub. Contexa keeps your GitHub token encrypted and never sends it to the client.'],
+          ['Tokens', 'Contexa tokens last up to an hour and refresh automatically. Contexa renews the GitHub token behind them when it nears its eight-hour expiry.'],
         ]} />
-        <p>Contexa compares keys in constant time. Requests without a valid key get <code>401 Unauthorized</code>.</p>
-        <p>To rotate the key, run <code>npx wrangler secret put MCP_API_KEY</code> and update every client.</p>
-        <Callout tone="warning" title="No OAuth support">
-          <p>Contexa doesn’t support OAuth. Clients that respond to a <code>401</code> by starting OAuth fail with errors such as <code>Dynamic Client Registration rejected (HTTP 401)</code>. Send the key instead.</p>
-        </Callout>
+        <p>Contexa reads only the repositories your GitHub account can read. To disconnect, remove the server from your client, or revoke the Contexa app in your GitHub settings.</p>
       </Doc>
 
       <Doc id="errors">
         <p>Tool errors return <code>isError: true</code> with a message in the form <code>{'Could not load "<query>": <reason>.'}</code></p>
         <Table head={['Reason or status', 'Meaning']} rows={[
-          [<code>not found, or the GitHub App can't access that repository</code>, 'The PR, issue, file or repository doesn’t exist, or the App isn’t installed on it.'],
+          [<code>not found, or your GitHub account can't access that repository</code>, 'The PR, issue, file or repository doesn’t exist, or your account can’t read it.'],
           [<code>{'GitHub request failed (<status>)'}</code>, 'GitHub returned another error status, such as 403 for rate limiting.'],
           [<code>{'Invalid repo "<value>"'}</code>, <>The <code>repo</code> input isn’t <code>repo</code> or <code>owner/repo</code>.</>],
           [<code>network error</code>, 'Contexa couldn’t reach GitHub or sign in as the App. Check the GitHub variables.'],
-          [<code>401 Unauthorized</code>, 'HTTP status. The key is missing or wrong.'],
-          [<code>500 Server is missing MCP_API_KEY</code>, 'HTTP status. The server has no key configured.'],
+          [<code>401 Unauthorized</code>, 'HTTP status. The request has no valid Contexa token. Sign in again from your client.'],
         ]} />
       </Doc>
 
@@ -401,12 +361,13 @@ npm run deploy`}</Code>
 
       <Doc id="troubleshooting" eyebrow="Help">
         <Table head={['Symptom', 'Cause and fix']} rows={[
-          [<><code>Dynamic Client Registration rejected (HTTP 401)</code>, or failing <code>/register</code> and <code>/.well-known/…</code> requests</>, <>The client didn’t send the key and fell back to OAuth. Add <code>?key=</code> to the URL or set the <code>Authorization</code> header, clear the client’s saved OAuth state and connect again. In MCP Inspector, use a private window or restart it.</>],
-          [<><code>401 Unauthorized</code> with the key included</>, <>The key doesn’t match. Locally, restart <code>npm run dev</code> after editing <code>.dev.vars</code>. Deployed, set the secret again.</>],
+          [<>GitHub says <code>The redirect_uri is not associated with this application</code></>, <>Self-hosting: add <code>{'<your MCP origin>/oauth/github/callback'}</code> to the GitHub App’s callback URLs.</>],
+          [<>Sign-in ends with <code>server_error</code></>, <>GitHub refused the server’s client ID or secret, or the sign-in took too long. Try again; when self-hosting, check <code>GITHUB_CLIENT_ID</code> and <code>GITHUB_CLIENT_SECRET</code>.</>],
+          [<>A <b>Couldn’t connect</b> page after choosing Allow</>, 'The page was open for over ten minutes, was already used, or the browser lost its cookies. Start connecting again from your client.'],
           [<code>network error</code>, <><code>GITHUB_PRIVATE_KEY</code> is missing or not PKCS#8, or another GitHub variable is missing.</>],
-          [<code>not found, or the GitHub App can't access that repository</code>, 'Check the number or path, and that the App is installed on the repository.'],
+          [<code>not found, or your GitHub account can't access that repository</code>, 'Check the number, path and repository, and that your GitHub account can read it.'],
           [<code>Schema appears to be from zod 3</code>, <>Install zod 4: <code>npm install zod@^4.6.7</code>.</>],
-          ['The claude.ai connector asks you to sign in again', <>Its URL is missing <code>?key=</code>. Remove the connector and add it with the full URL.</>],
+          ['Your client asks you to sign in again', 'Your sign-in expired or GitHub access was revoked. Sign in again.'],
         ]} />
         <p>Still stuck? <a href={`${github}/issues`} target="_blank" rel="noreferrer">Open an issue on GitHub <ArrowUpRight size={14} /></a></p>
       </Doc>

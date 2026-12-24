@@ -195,15 +195,16 @@ const snippets = [
     label: 'Claude Code',
     file: 'Terminal',
     code: `claude mcp add --transport http contexa \\
-  https://contexa.<your-subdomain>.workers.dev/mcp \\
-  --header "Authorization: Bearer <MCP_API_KEY>"`,
+  https://contexa-web-alpha.vercel.app/mcp
+# then run /mcp, choose contexa and sign in with GitHub`,
   },
   {
     id: 'claude-ai',
     label: 'claude.ai',
     file: 'Connector URL',
     code: `# Settings → Connectors → Add custom connector
-https://contexa.<your-subdomain>.workers.dev/mcp?key=<MCP_API_KEY>`,
+https://contexa-web-alpha.vercel.app/mcp
+# then choose Connect and sign in with GitHub`,
   },
   {
     id: 'call',
