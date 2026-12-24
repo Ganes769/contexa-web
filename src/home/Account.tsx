@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, LoaderCircle, LogOut } from 'lucide-react'
 import { signInUrl, useSession } from '../auth'
-import { Logo } from './ui'
+import { CopyButton, Logo } from './ui'
+
+// Contexa's MCP server lives on this site; vercel.json forwards it to the Worker.
+// In local dev the site runs on Vite; connect straight to the local Worker.
+const mcpUrl = window.location.hostname === 'localhost' ? 'http://localhost:8787/mcp' : `${window.location.origin}/mcp`
+const connectCommand = `claude mcp add --transport http contexa ${mcpUrl}`
 
 /** Header control: "Sign in" with GitHub, or the signed-in user's avatar and a sign-out panel. */
 export default function Account() {
@@ -99,6 +104,14 @@ export default function Account() {
             Signed in with GitHub as{' '}
             <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer">@{login}</a>
           </p>
+          <div className="cx-account-connect">
+            <p><b>Connect Claude Code</b></p>
+            <div className="cx-account-cmd">
+              <code>{connectCommand}</code>
+              <CopyButton text={connectCommand} label="Copy the Claude Code command" />
+            </div>
+            <p>Then run <code>/mcp</code> in Claude Code, choose <code>contexa</code> and authenticate. You’re already signed in here, so just choose <b>Allow</b>.</p>
+          </div>
           <button type="button" className="cx-account-signout" onClick={handleSignOut} disabled={signingOut}>
             {signingOut
               ? <><LoaderCircle size={14} className="spin" aria-hidden="true" /> Signing out…</>
