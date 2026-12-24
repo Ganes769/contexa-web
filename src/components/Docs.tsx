@@ -3,7 +3,7 @@ import {
   AlertTriangle, ArrowLeft, ArrowUpRight, BookOpen, Check, Copy, Info,
   KeyRound, LifeBuoy, PanelLeft, Plug, Rocket, Search, Server, Wrench, X,
 } from 'lucide-react'
-import { Brand, ThemeToggle } from './SiteChrome'
+import { Brand } from './SiteChrome'
 import './Docs.css'
 
 const github = 'https://github.com/Ganes769/contexa'
@@ -495,7 +495,7 @@ export default function Docs() {
     // The page renders after the browser looks for the hash, so scroll to a deep link here.
     const hash = decodeURIComponent(window.location.hash.slice(1))
     const target = hash ? document.getElementById(hash) : null
-    target?.scrollIntoView()
+    target?.scrollIntoView({ behavior: 'instant' })
   }, [])
   useEffect(() => {
     if (!open) return
@@ -520,7 +520,6 @@ export default function Docs() {
             <a className="docs-header-link" href={github} target="_blank" rel="noreferrer">
               <img className="logo-github" src="/logos/github.svg" alt="" width="16" />GitHub
             </a>
-            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -537,10 +536,9 @@ export default function Docs() {
         {open && <div className="docs-scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
         <main id="docs-content" className="docs-content">
           <div className="docs-hero">
-            <span className="eyebrow">Documentation</span>
-            <h1>Build with <span className="accent-text">Contexa.</span></h1>
+            <h1>Build with Contexa.</h1>
             <p>Set up the Contexa MCP server, connect your AI coding assistant and trace any change back to the decision behind it.</p>
-            <div className="docs-meta"><KeyRound size={15} />Self-hosted · MCP over Streamable HTTP · GitHub App, read-only</div>
+            <div className="docs-meta"><KeyRound size={15} />Self-hosted MCP server over Streamable HTTP, with read-only GitHub access</div>
           </div>
           <Content />
           <footer className="docs-footer">

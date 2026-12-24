@@ -22,7 +22,6 @@ Static hosting only serves the files in `dist/`. For a live waitlist, provide an
 ## Before publishing
 
 - Set `VITE_CONTACT_EMAIL` to replace the default contact address, `hello@contexa.dev`.
-- In `src/App.tsx`, update the Docs link when the documentation site is ready. It currently leads to the tool example.
-- The interactive demo and [MCP tool call](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) use fictional project data. Edit the questions and source excerpts in `src/components/Comparison.tsx` and the JSON example in `src/components/ToolExample.tsx`. Replay runs locally in the browser.
+- The interactive demo and [MCP tool call](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) use fictional project data. Edit the demo questions, answers and sources in `src/home/demoData.ts` and the setup snippets in `src/home/Sections.tsx`. Replay runs locally in the browser.
 
-The Contexa mark and isometric illustration are local SVGs. Third-party marks in `public/logos` come from [SVGL](https://svgl.app/) and [Devicon](https://github.com/devicons/devicon/tree/master/icons/jira) and belong to their respective owners. Geist and Geist Mono are served locally via Fontsource.
+The Contexa mark is a local SVG. Third-party marks in `public/logos` come from [SVGL](https://svgl.app/) and [Devicon](https://github.com/devicons/devicon/tree/master/icons/jira) and belong to their respective owners. Geist and Geist Mono are served locally via Fontsource.
