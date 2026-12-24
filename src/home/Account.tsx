@@ -1,12 +1,8 @@
+import { mcpUrl } from '../mcp'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, LoaderCircle, LogOut } from 'lucide-react'
 import { signInUrl, useSession } from '../auth'
 import { CopyButton, Logo } from './ui'
-
-// Contexa's MCP server lives on this site; vercel.json forwards it to the Worker.
-// In local dev the site runs on Vite; connect straight to the local Worker.
-const mcpUrl = window.location.hostname === 'localhost' ? 'http://localhost:8787/mcp' : `${window.location.origin}/mcp`
-const connectCommand = `claude mcp add --transport http contexa ${mcpUrl}`
 
 /** Header control: "Sign in" with GitHub, or the signed-in user's avatar and a sign-out panel. */
 export default function Account() {
@@ -105,12 +101,14 @@ export default function Account() {
             <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer">@{login}</a>
           </p>
           <div className="cx-account-connect">
-            <p><b>Connect Claude Code</b></p>
+            <p><b>Connect Claude web or Desktop</b></p>
+            <p>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Claude’s connectors</a> or go to Connectors in Claude Desktop. Add a custom connector using this URL.</p>
             <div className="cx-account-cmd">
-              <code>{connectCommand}</code>
-              <CopyButton text={connectCommand} label="Copy the Claude Code command" />
+              <code>{mcpUrl}</code>
+              <CopyButton text={mcpUrl} label="Copy the Contexa connector URL" />
             </div>
-            <p>Then run <code>/mcp</code> in Claude Code, choose <code>contexa</code> and authenticate. You’re already signed in here, so just choose <b>Allow</b>.</p>
+            <p>Choose OAuth with automatic registration if prompted. Add Contexa, then select <b>Connect</b>. On Contexa, choose <b>Allow</b> or sign in with GitHub if prompted.</p>
+            <p>Enable Contexa in a Claude chat and ask it to explain a pull request.</p>
           </div>
           <button type="button" className="cx-account-signout" onClick={handleSignOut} disabled={signingOut}>
             {signingOut

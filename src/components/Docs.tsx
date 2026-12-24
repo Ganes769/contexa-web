@@ -1,3 +1,4 @@
+import { mcpUrl } from '../mcp'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   AlertTriangle, ArrowLeft, ArrowUpRight, BookOpen, Check, Copy, Info,
@@ -24,7 +25,7 @@ const groups: Group[] = [
   ] },
   { title: 'Connect a client', icon: Plug, pages: [
     { id: 'claude-code', title: 'Claude Code' },
-    { id: 'claude-ai', title: 'claude.ai' },
+    { id: 'claude-ai', title: 'Claude web and Desktop' },
     { id: 'mcp-inspector', title: 'MCP Inspector' },
     { id: 'curl', title: 'curl and other clients' },
   ] },
@@ -116,7 +117,6 @@ function Doc({ id, eyebrow, children }: { id: string; eyebrow?: string; children
   )
 }
 
-const mcpUrl = 'https://contexa-web-alpha.vercel.app/mcp'
 
 /* ---------- Content ---------- */
 
@@ -138,7 +138,8 @@ function Content() {
       </Doc>
 
       <Doc id="quickstart">
-        <p>Connect Claude Code to Contexa and ask about a pull request. You need a GitHub account and the <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noreferrer">Claude Code</a> CLI.</p>
+        <p>For Claude web or Desktop, <a href="#claude-ai">add the Contexa connector</a>.</p>
+        <p>To connect Claude Code and ask about a pull request, follow the steps below. You need a GitHub account and the <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noreferrer">Claude Code</a> CLI.</p>
         <ol className="steps-list">
           <li>
             <h3>Add the server</h3>
@@ -222,9 +223,9 @@ function Content() {
 
       <Doc id="claude-ai">
         <ol>
-          <li>Open <b>Settings → Connectors → Add custom connector</b>.</li>
-          <li>Enter <code>{mcpUrl}</code> as the URL. Leave the OAuth fields empty.</li>
-          <li>Choose <b>Connect</b>, then <b>Allow and sign in with GitHub</b> on the Contexa page, and approve on GitHub.</li>
+          <li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> in Claude web or Desktop and add a custom connector.</li>
+          <li>Enter <code>{mcpUrl}</code> as the URL. Use OAuth with automatic registration if asked, then add Contexa.</li>
+          <li>Choose <b>Connect</b>, then <b>Allow</b> on Contexa. Sign in with GitHub if prompted.</li>
           <li>Start a new chat, turn on the connector and ask: “Use explain_context to explain PR 1 in owner/repo”.</li>
         </ol>
       </Doc>

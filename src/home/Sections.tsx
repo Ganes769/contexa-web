@@ -1,3 +1,4 @@
+import { mcpUrl } from '../mcp'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, GitCommitHorizontal, GitPullRequest } from 'lucide-react'
@@ -160,8 +161,8 @@ function Diagram() {
 }
 
 const steps = [
-  ['Connect your repository', 'Create a GitHub App, install it on the repositories you want explained and deploy Contexa to Cloudflare Workers.'],
-  ['Add Contexa to your assistant', 'Register the MCP endpoint in Claude Code or as a claude.ai connector, with your API key.'],
+  ['Sign in to Contexa', 'Sign in with the GitHub account you use to read your repository.'],
+  ['Add Contexa to your assistant', 'Add the public MCP URL in Claude web, Claude Desktop or Claude Code, then authorize Contexa.'],
   ['Ask in plain language', 'Your assistant calls explain_context when you ask why code exists, and answers from the evidence it gets back.'],
 ]
 
@@ -195,15 +196,15 @@ const snippets = [
     label: 'Claude Code',
     file: 'Terminal',
     code: `claude mcp add --transport http contexa \\
-  https://contexa-web-alpha.vercel.app/mcp
+  ${mcpUrl}
 # then run /mcp, choose contexa and sign in with GitHub`,
   },
   {
     id: 'claude-ai',
-    label: 'claude.ai',
+    label: 'Web / Desktop',
     file: 'Connector URL',
     code: `# Settings → Connectors → Add custom connector
-https://contexa-web-alpha.vercel.app/mcp
+${mcpUrl}
 # then choose Connect and sign in with GitHub`,
   },
   {
@@ -259,7 +260,7 @@ export function Developers() {
                 </button>
               ))}
             </div>
-            <CopyButton text={s.code} label={`Copy ${s.label} example`} />
+            <CopyButton text={s.id === 'claude-ai' ? mcpUrl : s.code} label={`Copy ${s.label} example`} />
           </div>
           <div className="cx-term-body" id="term-panel" role="tabpanel" aria-labelledby={`tab-${s.id}`}>
             <p className="cx-term-file">{s.file}</p>
@@ -269,7 +270,6 @@ export function Developers() {
               </motion.pre>
             </AnimatePresence>
           </div>
-          <p className="cx-term-foot">Contexa is self-hosted during early access. Keep your API key out of shared documents.</p>
         </Reveal>
       </div>
     </section>
@@ -288,7 +288,7 @@ const sourcesList: Row[] = [
 ]
 const clientsList: Row[] = [
   { logo: 'claude', name: 'Claude Code', detail: 'HTTP transport with a bearer header', status: 'Documented' },
-  { logo: 'claude', name: 'claude.ai', detail: 'Custom connector with the key in the URL', status: 'Documented' },
+  { logo: 'claude', name: 'Claude web and Desktop', detail: 'Custom connector with GitHub sign-in', status: 'Documented' },
   { name: 'MCP Inspector', detail: 'Call the tool directly while you develop', status: 'Documented' },
   { logo: 'cursor', name: 'Cursor and others', detail: 'Any client that supports remote MCP servers', status: 'Untested' },
 ]
