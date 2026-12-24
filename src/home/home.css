@@ -147,10 +147,15 @@ html:has(.home) { background: #08090a; color-scheme: dark; }
 }
 .home .cx-account-signout:hover:not(:disabled) { background: var(--c-hover); color: var(--c-text); }
 .home .cx-account-signout:disabled { opacity: .7; cursor: progress; }
-.home .cx-account-connect { margin: 0 0 10px; padding: 10px 0 0; border-top: 1px solid var(--c-line-3); }
-.home .cx-account-connect code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; }
-.home .cx-account-cmd { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 8px; padding: 8px; border: 1px solid var(--c-line-3); border-radius: 6px; background: var(--c-hover); }
-.home .cx-account-cmd code { flex: 1; overflow-wrap: anywhere; user-select: all; }
+.home .cx-account-setup {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 8px; padding: 10px;
+  border: 1px solid var(--c-line-3); border-radius: var(--r-md); background: var(--c-hover); text-align: left; color: var(--c-muted);
+}
+.home .cx-account-setup:hover { border-color: rgba(139, 156, 255, .45); background: var(--c-accent-soft); color: var(--c-text); }
+.home .cx-account-setup > span:nth-child(2) { flex: 1; min-width: 0; }
+.home .cx-account-setup strong { display: block; font-size: 13px; font-weight: 500; color: var(--c-text); }
+.home .cx-account-setup span span { display: block; font-size: 12px; line-height: 1.4; color: var(--c-muted); }
+.home .cx-account-setup-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-sm); background: var(--c-surface); border: 1px solid var(--c-line); }
 .home .cx-account-panel .cx-account-error { margin: 8px 0 0; color: var(--error); }
 
 /* Phones: icon-only sign-in, avatar-only toggle, full-width panel under the header. */
@@ -162,6 +167,111 @@ html:has(.home) { background: #08090a; color-scheme: dark; }
   .home .cx-account-toggle { padding: 0 4px; }
   .home .cx-account-login, .home .cx-account-chevron { display: none; }
   .home .cx-account-panel { top: calc(100% + 4px); left: var(--pad); right: var(--pad); width: auto; }
+}
+
+/* ---------- Claude setup guide ---------- */
+.home dialog.cx-setup {
+  width: min(840px, calc(100% - 32px)); max-height: min(700px, calc(100dvh - 32px)); padding: 0; overflow: hidden;
+  background: var(--c-bg-2); border: 1px solid var(--c-line-3); border-radius: 14px;
+  box-shadow: 0 40px 120px -24px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .02);
+}
+.home dialog.cx-setup[open] { display: flex; flex-direction: column; }
+.home .cx-setup-head, .home .cx-setup-foot { flex: none; }
+.home .cx-setup-head {
+  position: relative; padding: 24px 28px 0; border-bottom: 1px solid var(--c-line);
+  background: radial-gradient(90% 160% at 0% 0%, rgba(139, 156, 255, .11), transparent 62%);
+}
+.home .cx-setup-marks { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.home .cx-setup-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--c-line-3); background: var(--c-surface); }
+.home .cx-setup-join { width: 28px; height: 1px; background: linear-gradient(90deg, var(--c-line-3), var(--c-accent), var(--c-line-3)); }
+.home .cx-setup-head h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.015em; color: var(--c-text); }
+.home .cx-setup-head > p { margin: 6px 0 0; max-width: 52ch; font-size: 14px; line-height: 1.55; }
+.home .cx-setup-head b { color: var(--c-text); font-weight: 500; }
+.home .cx-setup-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md); color: var(--c-muted); }
+.home .cx-setup-close:hover { background: var(--c-hover); color: var(--c-text); }
+.home .cx-setup-tabs { display: flex; gap: 20px; margin-top: 20px; overflow-x: auto; scrollbar-width: none; }
+.home .cx-setup-tabs::-webkit-scrollbar { display: none; }
+.home .cx-setup-tabs button {
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; margin-bottom: -1px;
+  border-bottom: 2px solid transparent; font-size: 13.5px; font-weight: 500; color: var(--c-muted); white-space: nowrap; flex: none;
+}
+.home .cx-setup-tabs button:hover { color: var(--c-text); }
+.home .cx-setup-tabs button[aria-pressed="true"] { color: var(--c-text); border-bottom-color: var(--c-accent); }
+.home .cx-setup .cx-logo, .home .cx-account-setup .cx-logo { filter: none; opacity: 1; }
+.home .cx-setup-mark .cx-logo { width: 18px; height: 18px; }
+
+.home .cx-setup-body { display: grid; grid-template-columns: 248px minmax(0, 1fr); flex: 1; min-height: 0; }
+.home .cx-setup-rail { margin: 0; padding: 16px 12px; list-style: none; border-right: 1px solid var(--c-line); background: rgba(255, 255, 255, .012); overflow: auto; }
+.home .cx-setup-rail li { position: relative; }
+.home .cx-setup-rail li + li { margin-top: 4px; }
+.home .cx-setup-rail li:not(:last-child)::after {
+  content: ''; position: absolute; left: 22px; top: 40px; bottom: -8px; width: 1px;
+  background: var(--c-line-3); pointer-events: none;
+}
+.home .cx-setup-rail li[data-done]:not(:last-child)::after { background: rgba(126, 226, 176, .35); }
+.home .cx-setup-rail button {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; align-items: center;
+  width: 100%; padding: 10px; border-radius: var(--r-md); text-align: left;
+}
+.home .cx-setup-rail button:hover { background: var(--c-hover); }
+.home .cx-setup-rail button[aria-current="step"] { background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line); }
+.home .cx-setup-dot {
+  grid-row: span 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--c-line-3); background: var(--c-bg-2); font: 500 12px/1 var(--f-mono); color: var(--c-muted);
+}
+.home [aria-current="step"] .cx-setup-dot { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent-2); }
+.home [data-done] .cx-setup-dot { border-color: rgba(126, 226, 176, .4); background: rgba(126, 226, 176, .1); color: var(--c-ok); }
+.home .cx-setup-rail-title { font-size: 13.5px; font-weight: 500; line-height: 1.35; color: var(--c-text-2); }
+.home [aria-current="step"] .cx-setup-rail-title { color: var(--c-text); }
+.home .cx-setup-rail-sub { font-size: 12px; line-height: 1.35; color: var(--c-muted); }
+
+.home .cx-setup-step { padding: 28px 32px 24px; overflow: auto; }
+.home .cx-setup-count { margin: 0 0 8px; font: 500 11.5px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c-accent-2); }
+.home .cx-setup-step h3 { margin: 0 0 12px; font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; color: var(--c-text); outline: none; }
+.home .cx-setup-step p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; }
+.home .cx-setup-step b { color: var(--c-text); font-weight: 500; }
+.home .cx-setup-step a:not(.cx-btn) { color: var(--c-text); text-decoration: underline; text-decoration-color: var(--c-line-3); text-underline-offset: 3px; }
+.home .cx-setup-step a:not(.cx-btn):hover { text-decoration-color: var(--c-text); }
+.home .cx-setup-list { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: cx-setup; }
+.home .cx-setup-list li { position: relative; padding-left: 30px; font-size: 14px; line-height: 1.55; color: var(--c-text-2); counter-increment: cx-setup; }
+.home .cx-setup-list li::before {
+  content: counter(cx-setup); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 20px; height: 20px;
+  border-radius: 6px; border: 1px solid var(--c-line-3); background: var(--c-hover); font: 500 11px/1 var(--f-mono); color: var(--c-text-2);
+}
+.home .cx-setup-fieldwrap { margin: 0 0 16px; }
+.home .cx-setup-label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--c-muted); }
+.home .cx-setup-field { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 12px; border: 1px solid var(--c-line-3); border-radius: var(--r-md); background: var(--c-bg); }
+.home .cx-setup-field code { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; color: var(--c-text); overflow-wrap: anywhere; user-select: all; }
+.home .cx-setup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.home .cx-setup-step .cx-setup-tip {
+  display: flex; gap: 10px; margin: 0; padding: 10px 12px; border: 1px solid var(--c-line); border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .025); font-size: 13px; line-height: 1.5; color: var(--c-muted);
+}
+.home .cx-setup-tip svg { flex: none; margin-top: 2px; color: var(--c-accent-2); }
+.home .cx-setup-step .cx-setup-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 13px; color: var(--c-ok); }
+
+.home .cx-setup-foot { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 28px; border-top: 1px solid var(--c-line); }
+.home .cx-setup-progress { position: absolute; left: 0; right: 0; top: -1px; height: 2px; }
+.home .cx-setup-progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--c-accent), var(--c-accent-2)); transition: width .35s var(--ease); }
+.home .cx-setup-skip { font-size: 13px; color: var(--c-muted); }
+.home .cx-setup-skip:hover { color: var(--c-text); }
+.home .cx-setup-nav { display: flex; gap: 8px; margin-left: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home .cx-setup-step { animation: cx-setup-in .28s var(--ease); }
+  @keyframes cx-setup-in { from { opacity: 0; transform: translateX(10px); } }
+}
+
+/* Narrow screens: drop the step list; the step count and progress bar carry position. */
+@media (max-width: 680px) {
+  .home dialog.cx-setup { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .home .cx-setup-head { padding: 20px 20px 0; }
+  .home .cx-setup-tabs { gap: 16px; }
+  .home .cx-setup-tabs button { font-size: 13px; }
+  .home .cx-setup-body { grid-template-columns: minmax(0, 1fr); }
+  .home .cx-setup-rail { display: none; }
+  .home .cx-setup-step { padding: 22px 20px; }
+  .home .cx-setup-foot { padding: 12px 16px 12px 20px; }
 }
 
 /* ---------- Hero ---------- */

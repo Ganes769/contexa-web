@@ -1,8 +1,11 @@
-import { mcpUrl } from '../mcp'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, LoaderCircle, LogOut } from 'lucide-react'
+import { ChevronDown, ChevronRight, LoaderCircle, LogOut } from 'lucide-react'
 import { signInUrl, useSession } from '../auth'
-import { CopyButton, Logo } from './ui'
+import SetupGuide from './SetupGuide'
+import { Logo } from './ui'
+
+// Set once a user has seen the setup guide, so it opens by itself only after their first sign-in.
+const guideSeenKey = (id: number) => `contexa:setup-guide-seen:${id}`
 
 /** Header control: "Sign in" with GitHub, or the signed-in user's avatar and a sign-out panel. */
 export default function Account() {
@@ -10,6 +13,8 @@ export default function Account() {
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [guide, setGuide] = useState(false)
+  const guideWasOpen = useRef(false)
   const root = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const signInLink = useRef<HTMLAnchorElement>(null)
@@ -38,6 +43,26 @@ export default function Account() {
       signInLink.current?.focus()
     }
   }, [session.status])
+
+  const userId = session.status === 'signed-in' ? session.user.id : null
+  useEffect(() => {
+    if (userId === null) return
+    try {
+      if (!localStorage.getItem(guideSeenKey(userId))) setGuide(true)
+    } catch { /* Storage blocked: the guide stays one click away in the account menu. */ }
+  }, [userId])
+
+  // The menu item that opened the guide is gone by the time it closes; return focus to the toggle.
+  useEffect(() => {
+    if (guideWasOpen.current && !guide) toggle.current?.focus()
+    guideWasOpen.current = guide
+  }, [guide])
+
+  function closeGuide() {
+    setGuide(false)
+    if (userId === null) return
+    try { localStorage.setItem(guideSeenKey(userId), '1') } catch { /* see above */ }
+  }
 
   if (session.status !== 'signed-in') {
     // While the session loads, keep the button's space but hide it, so the header doesn't shift.
@@ -100,16 +125,14 @@ export default function Account() {
             Signed in with GitHub as{' '}
             <a href={`https://github.com/${login}`} target="_blank" rel="noreferrer">@{login}</a>
           </p>
-          <div className="cx-account-connect">
-            <p><b>Connect Claude web or Desktop</b></p>
-            <p>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Claude’s connectors</a> or go to Connectors in Claude Desktop. Add a custom connector using this URL.</p>
-            <div className="cx-account-cmd">
-              <code>{mcpUrl}</code>
-              <CopyButton text={mcpUrl} label="Copy the Contexa connector URL" />
-            </div>
-            <p>Choose OAuth with automatic registration if prompted. Add Contexa, then select <b>Connect</b>. On Contexa, choose <b>Allow</b> or sign in with GitHub if prompted.</p>
-            <p>Enable Contexa in a Claude chat and ask it to explain a pull request.</p>
-          </div>
+          <button type="button" className="cx-account-setup" onClick={() => { setOpen(false); setGuide(true) }}>
+            <span className="cx-account-setup-icon"><Logo name="claude" size={16} /></span>
+            <span>
+              <strong>Connect your AI assistant</strong>
+              <span>Step-by-step setup for Claude, ChatGPT and Codex</span>
+            </span>
+            <ChevronRight size={15} aria-hidden="true" />
+          </button>
           <button type="button" className="cx-account-signout" onClick={handleSignOut} disabled={signingOut}>
             {signingOut
               ? <><LoaderCircle size={14} className="spin" aria-hidden="true" /> Signing out…</>
@@ -118,6 +141,7 @@ export default function Account() {
           {failed && <p role="alert" className="cx-account-error">Couldn’t sign out. Try again.</p>}
         </div>
       )}
+      {guide && <SetupGuide login={login} close={closeGuide} />}
     </div>
   )
 }
