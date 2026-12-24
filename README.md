@@ -19,6 +19,12 @@ The Vite dev and preview servers provide `POST /api/waitlist`. They save one JSO
 
 Static hosting only serves the files in `dist/`. For a live waitlist, provide an endpoint at `/api/waitlist` or set `VITE_WAITLIST_ENDPOINT` before building. The form sends JSON such as `{"email":"dev@example.com"}` and shows success when the server returns a 2xx response with `{"ok":true}`.
 
+## GitHub sign-in
+
+The header's **Sign in** button starts GitHub OAuth through the Contexa Worker. The browser keeps an HTTP-only session cookie. The page reads the signed-in user from `GET /auth/session` and signs out with `POST /auth/logout`.
+
+On Vercel, `vercel.json` forwards `/auth/*` and `/api/context` to the deployed Worker. The Vite dev and preview servers forward the same routes to a local Worker at `http://localhost:8787`. To use another address, set `CONTEXA_WORKER_URL` in the shell before starting Vite. Start the Worker from the Contexa repo with `npm run dev -- --local`; its README covers the GitHub OAuth settings. After you approve on GitHub, the local Worker shows its session JSON instead of returning you to the site. Go back to the site to see yourself signed in.
+
 ## Before publishing
 
 - Set `VITE_CONTACT_EMAIL` to replace the default contact address, `hello@contexa.dev`.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import SignupDialog from '../components/SignupDialog'
+import Account from './Account'
 import Demo from './Demo'
 import { Developers, Features, Integrations, Workflow } from './Sections'
 import { docs, ease, github, Logo } from './ui'
@@ -29,29 +30,6 @@ function Brand() {
 function Nav({ signup }: SignupProps) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [login, setLogin] = useState('')
-  const [signOutFailed, setSignOutFailed] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/auth/session', { signal: controller.signal })
-      .then(async response => {
-        if (response.ok) setLogin((await response.json()).login)
-      })
-      .catch(() => {})
-    return () => controller.abort()
-  }, [])
-
-  async function signOut() {
-    try {
-      const response = await fetch('/auth/logout', { method: 'POST' })
-      if (!response.ok && response.status !== 401) throw new Error()
-      setLogin('')
-      setSignOutFailed(false)
-    } catch {
-      setSignOutFailed(true)
-    }
-  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -79,16 +57,13 @@ function Nav({ signup }: SignupProps) {
           {links.map(([name, href]) => (
             <a key={name} href={href} onClick={() => setOpen(false)}>{name}</a>
           ))}
-          {login
-            ? <button type="button" onClick={signOut}>Sign out (@{login})</button>
-            : <a href="/auth/github">Sign in with GitHub</a>}
-          {signOutFailed && <span role="alert">Could not sign out. Try again.</span>}
           <a href={github} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
             GitHub <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </nav>
         <div className="cx-header-actions">
           <a className="cx-link-quiet" href={`${docs}#quickstart`}>Quickstart</a>
+          <Account />
           <button className="cx-btn cx-btn-primary cx-btn-sm" onClick={() => { setOpen(false); signup() }}>Get early access</button>
           <button
             id="cx-menu"
