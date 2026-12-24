@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/auth/:path*", "destination": "https://contexa.ganesh-mcp.workers.dev/auth/:path*" },
+    { "source": "/api/context", "destination": "https://contexa.ganesh-mcp.workers.dev/api/context" },
+    { "source": "/docs", "destination": "/index.html" }
+  ]
+}

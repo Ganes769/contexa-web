@@ -29,6 +29,29 @@ function Brand() {
 function Nav({ signup }: SignupProps) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [login, setLogin] = useState('')
+  const [signOutFailed, setSignOutFailed] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/auth/session', { signal: controller.signal })
+      .then(async response => {
+        if (response.ok) setLogin((await response.json()).login)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  async function signOut() {
+    try {
+      const response = await fetch('/auth/logout', { method: 'POST' })
+      if (!response.ok && response.status !== 401) throw new Error()
+      setLogin('')
+      setSignOutFailed(false)
+    } catch {
+      setSignOutFailed(true)
+    }
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -56,6 +79,10 @@ function Nav({ signup }: SignupProps) {
           {links.map(([name, href]) => (
             <a key={name} href={href} onClick={() => setOpen(false)}>{name}</a>
           ))}
+          {login
+            ? <button type="button" onClick={signOut}>Sign out (@{login})</button>
+            : <a href="/auth/github">Sign in with GitHub</a>}
+          {signOutFailed && <span role="alert">Could not sign out. Try again.</span>}
           <a href={github} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
             GitHub <ArrowUpRight size={13} aria-hidden="true" />
           </a>
