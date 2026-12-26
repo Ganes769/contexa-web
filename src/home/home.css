@@ -141,12 +141,12 @@ html:has(.home) { background: #08090a; color-scheme: dark; }
 .home .cx-account-panel p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .home .cx-account-panel p a { color: var(--c-text); font-weight: 500; }
 .home .cx-account-panel p a:hover { text-decoration: underline; }
-.home .cx-account-signout {
+.home .cx-account-item {
   display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 10px;
   border-radius: var(--r-sm); font-size: 13px; color: var(--c-text-2);
 }
-.home .cx-account-signout:hover:not(:disabled) { background: var(--c-hover); color: var(--c-text); }
-.home .cx-account-signout:disabled { opacity: .7; cursor: progress; }
+.home .cx-account-item:hover:not(:disabled) { background: var(--c-hover); color: var(--c-text); }
+.home .cx-account-item:disabled { opacity: .7; cursor: progress; }
 .home .cx-account-setup {
   display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 8px; padding: 10px;
   border: 1px solid var(--c-line-3); border-radius: var(--r-md); background: var(--c-hover); text-align: left; color: var(--c-muted);

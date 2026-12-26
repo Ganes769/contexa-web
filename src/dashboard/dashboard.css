@@ -1,0 +1,124 @@
+/* Signed-in dashboard. Uses the homepage's tokens, header and buttons (home.css). */
+
+.db .db-docs { font-size: 13.5px; color: var(--c-text-2); }
+.db .db-docs:hover { color: var(--c-text); }
+.db .db-main { padding-block: clamp(32px, 5vw, 56px) 96px; }
+.db :disabled { cursor: default; }
+
+.db .db-intro h1, .db .db-signin h1 { margin: 0; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; color: var(--c-text); text-wrap: balance; }
+.db .db-intro p { margin: 10px 0 0; font-size: 15px; }
+.db .db-signin { max-width: 440px; margin: 12vh auto; text-align: center; }
+.db .db-signin p { margin: 14px 0 24px; }
+
+/* Lookup: the one raised control on the page */
+.db .db-lookup {
+  display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr) auto; margin-top: 28px;
+  border: 1px solid var(--c-line-3); border-radius: var(--r-lg); background: var(--c-surface);
+}
+.db .db-field { min-width: 0; padding: 10px 16px 11px; }
+.db .db-field + .db-field { border-left: 1px solid var(--c-line); }
+.db .db-field span { display: block; font-size: 12px; line-height: 1.5; color: var(--c-muted); }
+.db .db-field input {
+  width: 100%; padding: 0; border: 0; background: none; color: var(--c-text);
+  font: 450 15px/1.6 var(--f-sans); text-overflow: ellipsis; outline: none;
+}
+.db .db-field input::placeholder { color: var(--c-muted); opacity: .8; }
+.db .db-field:focus-within { border-radius: 11px; box-shadow: 0 0 0 2px var(--c-accent); }
+.db .db-lookup .cx-btn { align-self: center; margin: 12px; }
+
+/* Cards */
+.db .db-card { min-width: 0; border: 1px solid var(--c-line); border-radius: var(--r-lg); background: var(--c-bg-2); }
+.db .db-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; margin-top: 32px; }
+.db .db-side { display: grid; gap: 20px; }
+.db .db-card-head { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 10px 0 18px; }
+.db .db-card-head h2 { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -.01em; color: var(--c-text); }
+.db .db-card-head > span { padding-right: 8px; font-size: 13px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.db .db-card ul { margin: 0; padding: 0; list-style: none; }
+.db .db-icon-btn { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md); color: var(--c-muted); }
+.db .db-icon-btn:hover:not(:disabled) { background: var(--c-hover); color: var(--c-text); }
+.db .db-empty { margin: 0; padding: 2px 18px 18px; font-size: 13.5px; line-height: 1.55; }
+.db .db-empty a, .db .db-foot a { color: var(--c-accent-2); }
+.db .db-empty a:hover, .db .db-foot a:hover { text-decoration: underline; }
+.db .db-foot { margin: 0; padding: 12px 18px; border-top: 1px solid var(--c-line-2); font-size: 12.5px; color: var(--c-muted); overflow-wrap: anywhere; }
+.db .db-wide { width: calc(100% - 36px); margin: 4px 18px 18px; }
+
+/* State colours follow GitHub's: open green, merged violet, closed red (a closed issue is done, so violet) */
+.db .db-state { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: #b79bff; }
+.db .db-state[data-state="open"] { color: var(--c-ok); }
+.db .db-state[data-kind="pull_request"][data-state="closed"] { color: var(--error); }
+
+/* Activity */
+.db .db-filters { display: flex; gap: 4px; padding: 0 14px 12px; overflow-x: auto; scrollbar-width: none; }
+.db .db-filters button { flex: none; height: 28px; padding: 0 10px; border-radius: var(--r-sm); font-size: 13px; color: var(--c-muted); }
+.db .db-filters button:hover { color: var(--c-text); }
+.db .db-filters button[aria-pressed="true"] { background: var(--c-hover); color: var(--c-text); }
+.db .db-activity li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 13px 18px; border-top: 1px solid var(--c-line-2); }
+.db .db-activity li:hover { background: rgba(255, 255, 255, .015); }
+.db .db-activity a { font-size: 14.5px; line-height: 1.4; font-weight: 500; color: var(--c-text); overflow-wrap: anywhere; }
+.db .db-activity a:hover { color: var(--c-accent-2); }
+.db .db-activity p, .db .db-rows p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--c-muted); overflow-wrap: anywhere; }
+.db .db-activity .cx-btn { align-self: center; }
+
+/* Side lists */
+.db .db-rows { padding-bottom: 8px !important; }
+.db .db-rows li { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 18px; }
+.db .db-rows li > div { flex: 1; min-width: 0; }
+.db .db-rows b { display: block; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--c-text); overflow-wrap: anywhere; }
+.db .db-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text-2); }
+.db .db-mark .cx-logo { filter: none; opacity: 1; }
+.db .db-repo { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--c-text); text-align: left; overflow-wrap: anywhere; }
+.db .db-repo:hover { color: var(--c-accent-2); }
+.db .db-repo svg { flex: none; color: var(--c-muted); }
+
+/* Lookup result */
+.db .db-result { margin-top: 16px; border-color: var(--c-line-3); scroll-margin: 76px 0 24px; }
+.db .db-result-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 14px 16px 18px; }
+.db .db-result-head > div { flex: 1; min-width: 0; }
+.db .db-result-head .db-state { margin-top: 3px; }
+.db .db-result h2 { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 600; letter-spacing: -.015em; color: var(--c-text); outline: none; overflow-wrap: anywhere; }
+.db .db-result-head p { margin: 2px 0 0; font-size: 13px; color: var(--c-muted); overflow-wrap: anywhere; }
+.db .db-evidence { margin: 0; padding: 16px 18px; border-top: 1px solid var(--c-line-2); }
+.db .db-evidence h3 { margin: 0 0 8px; font-size: 13px; line-height: 1.4; font-weight: 500; letter-spacing: 0; color: var(--c-text); }
+.db .db-evidence h3 span { margin-left: 6px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.db .db-prose { margin: 0; max-width: 76ch; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.db .db-quiet { margin: 0; font-size: 14px; color: var(--c-muted); }
+.db .db-comments { display: grid; gap: 14px; }
+.db .db-comments li { padding-left: 14px; border-left: 2px solid var(--c-line-3); }
+.db .db-comments li > p:first-child { margin: 0 0 2px; font-size: 13px; color: var(--c-muted); overflow-wrap: anywhere; }
+.db .db-comments b, .db .db-links b { font-weight: 500; color: var(--c-text); }
+.db .db-commits li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 4px 0; font-size: 13.5px; color: var(--c-text-2); overflow-wrap: anywhere; }
+.db .db-commits code { color: var(--c-accent-2); }
+.db .db-commits small { display: block; font-size: 12.5px; color: var(--c-muted); }
+.db .db-files li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 13px; color: var(--c-muted); }
+.db .db-files code { color: var(--c-text-2); overflow-wrap: anywhere; }
+.db .db-links a { display: block; padding: 4px 0; font-size: 14px; color: var(--c-text-2); overflow-wrap: anywhere; }
+.db .db-links a:hover { color: var(--c-accent-2); }
+.db .db-prompt { padding: 14px 18px 16px; border-top: 1px solid var(--c-line); font-size: 13px; color: var(--c-muted); }
+.db .db-prompt > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 4px 6px 4px 12px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); }
+.db .db-prompt code { min-width: 0; padding-block: 5px; color: var(--c-text); overflow-wrap: anywhere; }
+
+.db .db-notice { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; }
+.db .db-notice p { margin: 0; font-size: 14px; }
+.db .db-notice .cx-btn { flex: none; }
+.db .db-card.db-notice { margin-top: 32px; }
+.db .db-result .db-notice { border-top: 1px solid var(--c-line-2); }
+
+.db .db-skeleton { display: grid; gap: 14px; padding: 8px 18px 22px; }
+.db .db-skeleton i { height: 30px; border-radius: var(--r-sm); background: var(--c-surface); animation: db-pulse 1.4s ease-in-out infinite alternate; }
+.db .db-spin { animation: cx-spin .9s linear infinite; }
+@keyframes db-pulse { to { opacity: .45; } }
+
+@media (max-width: 960px) {
+  .db .db-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .db .db-lookup { grid-template-columns: minmax(0, 1fr); }
+  .db .db-field + .db-field { border-left: 0; border-top: 1px solid var(--c-line); }
+  .db .db-field input { font-size: 16px; }
+  .db .db-lookup .cx-btn { align-self: auto; }
+  .db .db-activity li { grid-template-columns: 20px minmax(0, 1fr); }
+  .db .db-activity .cx-btn { grid-column: 2; justify-self: start; }
+  .db .db-wide-only { display: none; }
+  .db .db-result-head .cx-btn { width: 32px; padding: 0; }
+  .db .db-notice { flex-direction: column; align-items: flex-start; }
+}

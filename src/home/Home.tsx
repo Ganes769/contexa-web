@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { useSession } from '../auth'
 import SignupDialog from '../components/SignupDialog'
 import Account from './Account'
 import Demo from './Demo'
@@ -28,6 +29,7 @@ function Brand() {
 }
 
 function Nav({ signup }: SignupProps) {
+  const { session, signOut } = useSession()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -63,7 +65,7 @@ function Nav({ signup }: SignupProps) {
         </nav>
         <div className="cx-header-actions">
           <a className="cx-link-quiet" href={`${docs}#quickstart`}>Quickstart</a>
-          <Account />
+          <Account session={session} signOut={signOut} />
           <button className="cx-btn cx-btn-primary cx-btn-sm" onClick={() => { setOpen(false); signup() }}>Get early access</button>
           <button
             id="cx-menu"

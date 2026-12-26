@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, LoaderCircle, LogOut } from 'lucide-react'
-import { signInUrl, useSession } from '../auth'
+import { ChevronDown, ChevronRight, LayoutDashboard, LoaderCircle, LogOut } from 'lucide-react'
+import { dashboardUrl, signInUrl, type Session } from '../auth'
 import SetupGuide from './SetupGuide'
 import { Logo } from './ui'
 
-// Set once a user has seen the setup guide, so it opens by itself only after their first sign-in.
-const guideSeenKey = (id: number) => `contexa:setup-guide-seen:${id}`
-
 /** Header control: "Sign in" with GitHub, or the signed-in user's avatar and a sign-out panel. */
-export default function Account() {
-  const { session, signOut } = useSession()
+export default function Account({ session, signOut }: { session: Session; signOut: () => Promise<void> }) {
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -44,25 +40,11 @@ export default function Account() {
     }
   }, [session.status])
 
-  const userId = session.status === 'signed-in' ? session.user.id : null
-  useEffect(() => {
-    if (userId === null) return
-    try {
-      if (!localStorage.getItem(guideSeenKey(userId))) setGuide(true)
-    } catch { /* Storage blocked: the guide stays one click away in the account menu. */ }
-  }, [userId])
-
   // The menu item that opened the guide is gone by the time it closes; return focus to the toggle.
   useEffect(() => {
     if (guideWasOpen.current && !guide) toggle.current?.focus()
     guideWasOpen.current = guide
   }, [guide])
-
-  function closeGuide() {
-    setGuide(false)
-    if (userId === null) return
-    try { localStorage.setItem(guideSeenKey(userId), '1') } catch { /* see above */ }
-  }
 
   if (session.status !== 'signed-in') {
     // While the session loads, keep the button's space but hide it, so the header doesn't shift.
@@ -133,7 +115,10 @@ export default function Account() {
             </span>
             <ChevronRight size={15} aria-hidden="true" />
           </button>
-          <button type="button" className="cx-account-signout" onClick={handleSignOut} disabled={signingOut}>
+          {window.location.pathname !== dashboardUrl && (
+            <a className="cx-account-item" href={dashboardUrl}><LayoutDashboard size={14} aria-hidden="true" /> Dashboard</a>
+          )}
+          <button type="button" className="cx-account-item" onClick={handleSignOut} disabled={signingOut}>
             {signingOut
               ? <><LoaderCircle size={14} className="spin" aria-hidden="true" /> Signing out…</>
               : <><LogOut size={14} aria-hidden="true" /> Sign out</>}
@@ -141,7 +126,7 @@ export default function Account() {
           {failed && <p role="alert" className="cx-account-error">Couldn’t sign out. Try again.</p>}
         </div>
       )}
-      {guide && <SetupGuide login={login} close={closeGuide} />}
+      {guide && <SetupGuide login={login} close={() => setGuide(false)} />}
     </div>
   )
 }

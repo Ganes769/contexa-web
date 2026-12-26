@@ -7,6 +7,9 @@ import { useCallback, useEffect, useState } from 'react'
 /** Starts GitHub OAuth. The Worker redirects back here once the user approves. */
 export const signInUrl = '/auth/github'
 
+/** Where the Worker sends the user after signing in. */
+export const dashboardUrl = '/dashboard'
+
 export type GitHubUser = { id: number; login: string }
 
 export type Session =
