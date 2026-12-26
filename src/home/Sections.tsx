@@ -146,7 +146,7 @@ function Diagram() {
         {nodes.map((n, i) => (
           <g key={n.id} transform={`translate(${x[i]} 60)`}>
             <rect x="-52" y="-22" width="104" height="44" rx="8" className={i === 1 ? 'cx-node cx-node-core' : 'cx-node'} />
-            {n.id === 'contexa' && <image href="/contexa.svg" x="-38" y="-9" width="16" height="18" />}
+            {n.id === 'contexa' && <image href="/contexa.svg" x="-38" y="-8" width="16" height="16" />}
             {n.id === 'github' && <image href="/logos/github.svg" x="-40" y="-8" width="16" height="16" className="cx-svg-mono" />}
             <text x={n.id === 'contexa' || n.id === 'github' ? 8 : 0} y="5" className="cx-node-label">{n.label}</text>
             <text y="48" className="cx-node-sub">{n.sub}</text>

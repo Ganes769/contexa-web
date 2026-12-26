@@ -97,7 +97,6 @@ header {
 .read-progress { position: absolute; bottom: -1px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--beam), var(--accent-end)); transform-origin: left; }
 .brand { gap: 10px; font-size: clamp(25px, 1.65vw, 34px); line-height: 1; font-weight: 620; letter-spacing: -.05em; vertical-align: middle; }
 .brand-mark { width: 1.2em; }
-[data-theme="light"] .brand-mark { filter: brightness(.5) saturate(1.4); }
 nav { display: flex; gap: clamp(18px, 2.2vw, 60px); margin-left: 2%; }
 nav a, .footer-bar a:not(.brand) { display: inline-flex; align-items: center; gap: 4px; color: var(--body); font-size: var(--control-size); font-weight: 480; }
 nav a:hover, .footer-bar a:not(.brand):hover { color: var(--fg); }

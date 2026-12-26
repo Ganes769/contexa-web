@@ -21,7 +21,7 @@ const links = [
 function Brand() {
   return (
     <a className="cx-brand" href="#top" aria-label="Contexa home">
-      <img src="/contexa.svg" width="18" height="20" alt="" />
+      <img src="/contexa.svg" width="18" height="18" alt="" />
       Contexa
     </a>
   )
