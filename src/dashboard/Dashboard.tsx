@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronsUpDown, Lock, Plug } from 'lucide-react'
+import { ChevronsUpDown, Lock, Plug, SquareKanban } from 'lucide-react'
 import { signInUrl, useSession, type GitHubUser } from '../auth'
 import Account from '../home/Account'
 import SetupGuide from '../home/SetupGuide'
 import { docs, Logo } from '../home/ui'
-import { ApiError, getDashboard, timeAgo, type DashboardData } from './api'
+import { ApiError, disconnectJira, getDashboard, timeAgo, type DashboardData } from './api'
 import RepositoryView, { Skeleton } from './RepositoryView'
 import '../home/home.css'
 import './dashboard.css'
@@ -46,6 +46,49 @@ function Clients({ clients, connect }: { clients: DashboardData['clients']; conn
       )}
       <button type="button" className={`cx-btn cx-btn-sm db-wide ${clients.length ? 'cx-btn-ghost' : 'cx-btn-primary'}`} onClick={connect}>
         {clients.length ? 'Connect another assistant' : 'Connect an assistant'}
+      </button>
+    </>
+  )
+}
+
+function Jira({ jira }: { jira: NonNullable<DashboardData['jira']> | null }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'removed'>('idle')
+  if (jira === null) return <p className="db-empty">Couldn’t check your Jira connection. Refresh to try again.</p>
+  if (!jira.configured) return <p className="db-empty">Jira isn’t set up on this server yet.</p>
+
+  if (!jira.connected || state === 'removed') {
+    return (
+      <>
+        <p className="db-empty">Not connected. Connect Jira to see the ticket behind a branch or pull request.</p>
+        <a className="cx-btn cx-btn-primary cx-btn-sm db-wide" href="/auth/jira">Connect Jira</a>
+      </>
+    )
+  }
+
+  async function disconnect() {
+    setState('busy')
+    try {
+      await disconnectJira()
+      setState('removed')
+    } catch {
+      setState('failed')
+    }
+  }
+
+  return (
+    <>
+      <ul className="db-rows">
+        <li>
+          <span className="db-mark"><SquareKanban size={15} aria-hidden="true" /></span>
+          <div>
+            <b>Connected</b>
+            {jira.site_url && <p><a href={jira.site_url} target="_blank" rel="noreferrer">{jira.site_url.replace(/^https:\/\//, '')}</a></p>}
+          </div>
+        </li>
+      </ul>
+      {state === 'failed' && <p className="db-empty" role="alert">Couldn’t disconnect. Try again.</p>}
+      <button type="button" className="cx-btn cx-btn-ghost cx-btn-sm db-wide" onClick={disconnect} disabled={state === 'busy'}>
+        {state === 'busy' ? 'Disconnecting…' : 'Disconnect'}
       </button>
     </>
   )
@@ -159,6 +202,12 @@ function SignedIn({ user }: { user: GitHubUser }) {
         {load.status === 'loading'
           ? <div className="db-card"><Skeleton rows={6} /></div>
           : <Repositories repositories={data?.repositories ?? null} selected={selected} pick={pick} />}
+        {data && data.jira !== undefined && (
+          <section className="db-card" aria-labelledby="db-jira-title">
+            <div className="db-card-head"><h2 id="db-jira-title">Jira</h2></div>
+            <Jira jira={data.jira} />
+          </section>
+        )}
         <section className="db-card" aria-labelledby="db-clients-title">
           <div className="db-card-head"><h2 id="db-clients-title">Connected assistants</h2></div>
           {data ? <Clients clients={data.clients} connect={() => setGuide(true)} />

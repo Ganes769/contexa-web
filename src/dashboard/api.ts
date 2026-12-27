@@ -24,6 +24,8 @@ export type DashboardData = {
   activity: { items: Activity[]; unavailable: string[] }
   /** AI apps connected over MCP; null when the list couldn't be read. */
   clients: { name: string; connected_at: number }[] | null
+  /** The user's Jira link; null when it couldn't be read, absent on a Worker without Jira support. */
+  jira?: { configured: boolean; connected: boolean; site_url: string | null } | null
 }
 
 /** One repository in detail. A null section couldn't be read; an empty one has nothing in it. */
@@ -101,6 +103,11 @@ export const getRepository = (repo: string, signal: AbortSignal) =>
 
 export const getContext = (query: string, repo: string, signal: AbortSignal) =>
   get<Context>(`/api/context?${new URLSearchParams({ query, repo })}`, signal)
+
+export async function disconnectJira() {
+  const response = await fetch('/auth/jira/disconnect', { method: 'POST' })
+  if (!response.ok) throw new ApiError(response.status)
+}
 
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 const units = [['year', 31_536_000], ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3600], ['minute', 60]] as const
