@@ -11,31 +11,19 @@ export type LookupState =
   | { status: 'done'; query: string; repo: string; context: Context }
 
 type FormProps = {
-  repo: string
   query: string
-  repositories: string[]
   busy: boolean
-  setRepo: (value: string) => void
   setQuery: (value: string) => void
   submit: () => void
 }
 
-export function LookupForm({ repo, query, repositories, busy, setRepo, setQuery, submit }: FormProps) {
+export function LookupForm({ query, busy, setQuery, submit }: FormProps) {
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     submit()
   }
   return (
     <form className="db-lookup" onSubmit={onSubmit}>
-      <label className="db-field db-field-repo">
-        <span>Repository</span>
-        <input
-          list="db-repositories" value={repo} onChange={e => setRepo(e.target.value)} required
-          pattern="[\w.\-]+/[\w.\-]+" title="Use the form owner/repo" placeholder="owner/repo"
-          autoComplete="off" autoCapitalize="none" spellCheck={false}
-        />
-        <datalist id="db-repositories">{repositories.map(name => <option key={name} value={name} />)}</datalist>
-      </label>
       <label className="db-field">
         <span>Pull request, issue, file or topic</span>
         <input

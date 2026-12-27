@@ -4,6 +4,7 @@
     { "source": "/auth/:path*", "destination": "https://contexa.ganesh-mcp.workers.dev/auth/:path*" },
     { "source": "/api/context", "destination": "https://contexa.ganesh-mcp.workers.dev/api/context" },
     { "source": "/api/dashboard", "destination": "https://contexa.ganesh-mcp.workers.dev/api/dashboard" },
+    { "source": "/api/repository", "destination": "https://contexa.ganesh-mcp.workers.dev/api/repository" },
     { "source": "/mcp", "destination": "https://contexa.ganesh-mcp.workers.dev/mcp" },
     { "source": "/authorize", "destination": "https://contexa.ganesh-mcp.workers.dev/authorize" },
     { "source": "/oauth/:path*", "destination": "https://contexa.ganesh-mcp.workers.dev/oauth/:path*" },

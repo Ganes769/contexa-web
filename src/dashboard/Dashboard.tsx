@@ -1,68 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Lock, Plug, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { ChevronsUpDown, Lock, Plug } from 'lucide-react'
 import { signInUrl, useSession, type GitHubUser } from '../auth'
 import Account from '../home/Account'
 import SetupGuide from '../home/SetupGuide'
 import { docs, Logo } from '../home/ui'
-import { ApiError, getContext, getDashboard, timeAgo, type Activity, type DashboardData } from './api'
-import { LookupForm, LookupResult, type LookupState } from './Lookup'
-import { StateIcon } from './StateIcon'
+import { ApiError, getDashboard, timeAgo, type DashboardData } from './api'
+import RepositoryView, { Skeleton } from './RepositoryView'
 import '../home/home.css'
 import './dashboard.css'
 
 type Load = { status: 'loading' } | { status: 'failed'; code: number } | { status: 'ready'; data: DashboardData }
 
-const filters = {
-  all: { label: 'All', test: () => true },
-  pulls: { label: 'Pull requests', test: (a: Activity) => a.kind === 'pull_request' },
-  issues: { label: 'Issues', test: (a: Activity) => a.kind === 'issue' },
-  mine: { label: 'Opened by you', test: (a: Activity, login: string) => a.author === login },
+const REPO_NAME = /^[\w.-]+\/[\w.-]+$/
+const STORED = 'contexa:repository'
+
+// The address holds the selected repository, so a link or reload opens the same one.
+const repoInAddress = () => {
+  const name = new URLSearchParams(window.location.search).get('repo') ?? ''
+  return REPO_NAME.test(name) ? name : ''
 }
-type Filter = keyof typeof filters
-
-const REPOS_SHOWN = 6
-const codeOf = (error: unknown) => (error instanceof ApiError ? error.status : 0)
-
-function Skeleton({ rows }: { rows: number }) {
-  return <div className="db-skeleton" aria-hidden="true">{Array.from({ length: rows }, (_, i) => <i key={i} />)}</div>
-}
-
-function ActivityList({ activity, login, explain }: { activity: DashboardData['activity']; login: string; explain: (item: Activity) => void }) {
-  const [filter, setFilter] = useState<Filter>('all')
-  const items = activity.items.filter(item => filters[filter].test(item, login))
-  return (
-    <>
-      <div className="db-filters" role="group" aria-label="Filter activity">
-        {(Object.keys(filters) as Filter[]).map(key => (
-          <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{filters[key].label}</button>
-        ))}
-      </div>
-      {items.length ? (
-        <ul className="db-activity">
-          {items.map(item => (
-            <li key={`${item.repo}#${item.number}`}>
-              <StateIcon kind={item.kind} state={item.state} />
-              <div>
-                <a href={item.url} target="_blank" rel="noreferrer">{item.title}</a>
-                <p>{item.repo} #{item.number}{item.author && <> by @{item.author}</>}, updated {timeAgo(item.updated_at)}</p>
-              </div>
-              <button type="button" className="cx-btn cx-btn-ghost cx-btn-sm" onClick={() => explain(item)}
-                aria-label={`View context for ${item.repo} #${item.number}`}>
-                View context
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="db-empty">
-          {activity.items.length ? 'Nothing recent matches this filter.' : 'No pull requests or issues yet. They’ll show up here once your team opens some.'}
-        </p>
-      )}
-      {!!activity.unavailable.length && (
-        <p className="db-foot">Couldn’t read activity in {activity.unavailable.join(', ')}.</p>
-      )}
-    </>
-  )
+const stored = () => {
+  try { return localStorage.getItem(STORED) ?? '' } catch { return '' }
 }
 
 function Clients({ clients, connect }: { clients: DashboardData['clients']; connect: () => void }) {
@@ -93,170 +51,141 @@ function Clients({ clients, connect }: { clients: DashboardData['clients']; conn
   )
 }
 
-function Repositories({ repositories, pick }: { repositories: DashboardData['repositories']; pick: (name: string) => void }) {
-  const [all, setAll] = useState(false)
-  const { items, total, manage_url } = repositories
+function Repositories({ repositories, selected, pick }: {
+  repositories: DashboardData['repositories'] | null
+  selected: string
+  pick: (name: string) => void
+}) {
+  const [search, setSearch] = useState('')
+  const [open, setOpen] = useState(false)
+  const items = repositories?.items ?? []
+  const term = search.trim()
+  const shown = items.filter(repo => repo.name.toLowerCase().includes(term.toLowerCase()))
+  // Any other repository the user can read, public ones included, opens by its full name.
+  const other = REPO_NAME.test(term) && !items.some(repo => repo.name.toLowerCase() === term.toLowerCase()) ? term : ''
+
+  function choose(name: string) {
+    pick(name)
+    setSearch('')
+    setOpen(false)
+  }
+
   return (
-    <>
-      <ul className="db-rows">
-        {(all ? items : items.slice(0, REPOS_SHOWN)).map(repo => (
-          <li key={repo.name}>
-            <div>
-              <button type="button" className="db-repo" onClick={() => pick(repo.name)} aria-label={`Look up context in ${repo.name}`}>
-                {repo.name}
-                {repo.private && <><Lock size={12} aria-hidden="true" /><span className="sr-only">(private)</span></>}
+    <section className="db-card db-picker" aria-labelledby="db-repos-title" data-open={open}>
+      <div className="db-card-head">
+        <h2 id="db-repos-title">Repositories</h2>
+        {!!repositories?.total && <span>{repositories.total}</span>}
+      </div>
+      <button type="button" className="db-picker-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{selected || 'Choose a repository'}</span><ChevronsUpDown size={15} aria-hidden="true" />
+      </button>
+      <div className="db-picker-body">
+        <form onSubmit={e => { e.preventDefault(); const name = other || shown[0]?.name; if (name) choose(name) }}>
+          <input
+            className="db-search" type="search" value={search} onChange={e => setSearch(e.target.value)}
+            aria-label="Find a repository, or type owner/repo" placeholder="Find or type owner/repo"
+            autoComplete="off" autoCapitalize="none" spellCheck={false}
+          />
+        </form>
+        <ul className="db-repo-list">
+          {shown.map(repo => (
+            <li key={repo.name}>
+              <button type="button" aria-current={repo.name === selected || undefined} onClick={() => choose(repo.name)}>
+                <b>
+                  {repo.name}
+                  {repo.private && <><Lock size={12} aria-hidden="true" /><span className="sr-only">(private)</span></>}
+                </b>
+                <small>{[repo.language, repo.pushed_at && `pushed ${timeAgo(repo.pushed_at)}`].filter(Boolean).join(', ')}</small>
               </button>
-              <p>
-                {[repo.language, `${repo.open} open`, repo.pushed_at && `pushed ${timeAgo(repo.pushed_at)}`].filter(Boolean).join(', ')}
-              </p>
-            </div>
-            <a className="db-icon-btn" href={repo.url} target="_blank" rel="noreferrer" aria-label={`Open ${repo.name} on GitHub`}><ArrowUpRight size={15} /></a>
-          </li>
-        ))}
-      </ul>
-      {items.length > REPOS_SHOWN && (
-        <button type="button" className="cx-btn cx-btn-ghost cx-btn-sm db-wide" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? 'Show fewer' : `Show all ${items.length}`}
-        </button>
-      )}
-      {total > items.length && <p className="db-foot">Listing {items.length} of {total}. You can look up the others by name.</p>}
-      {manage_url && (
-        <p className="db-foot"><a href={manage_url} target="_blank" rel="noreferrer">Manage repository access on GitHub</a></p>
-      )}
-    </>
+            </li>
+          ))}
+        </ul>
+        {other && <button type="button" className="cx-btn cx-btn-ghost cx-btn-sm db-wide" onClick={() => choose(other)}>Open {other}</button>}
+        {!other && !!term && !shown.length && <p className="db-empty">No match. Type the full owner/repo to open another one.</p>}
+        {repositories && repositories.total > items.length && <p className="db-foot">Listing {items.length} of {repositories.total}. Type owner/repo for the others.</p>}
+        {repositories?.manage_url && (
+          <p className="db-foot"><a href={repositories.manage_url} target="_blank" rel="noreferrer">Manage repository access on GitHub</a></p>
+        )}
+      </div>
+    </section>
   )
 }
 
 function SignedIn({ user }: { user: GitHubUser }) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [guide, setGuide] = useState(false)
-  const [repo, setRepo] = useState('')
-  const [query, setQuery] = useState('')
-  const [lookup, setLookup] = useState<LookupState>({ status: 'idle' })
-  const loading = useRef<AbortController>(null)
-  const looking = useRef<AbortController>(null)
-  const queryRow = useRef<HTMLDivElement>(null)
-
-  const refresh = useCallback(async () => {
-    loading.current?.abort()
-    const controller = loading.current = new AbortController()
-    setLoad({ status: 'loading' })
-    try {
-      const data = await getDashboard(controller.signal)
-      setLoad({ status: 'ready', data })
-      // Start on the most recently pushed repository, unless one was typed meanwhile.
-      setRepo(current => current || data.repositories.items[0]?.name || '')
-    } catch (error) {
-      if (!controller.signal.aborted) setLoad({ status: 'failed', code: codeOf(error) })
-    }
-  }, [])
+  const [chosen, setChosen] = useState(() => repoInAddress() || stored())
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    void refresh()
-    return () => { loading.current?.abort(); looking.current?.abort() }
-  }, [refresh])
+    const controller = new AbortController()
+    setLoad({ status: 'loading' })
+    getDashboard(controller.signal)
+      .then(data => setLoad({ status: 'ready', data }))
+      .catch(error => {
+        if (!controller.signal.aborted) setLoad({ status: 'failed', code: error instanceof ApiError ? error.status : 0 })
+      })
+    return () => controller.abort()
+  }, [attempt])
 
-  async function find(nextQuery: string, nextRepo: string) {
-    const request = { query: nextQuery.trim(), repo: nextRepo.trim() }
-    if (!request.query || !request.repo) return
-    looking.current?.abort()
-    const controller = looking.current = new AbortController()
-    setLookup({ status: 'loading', ...request })
-    try {
-      const context = await getContext(request.query, request.repo, controller.signal)
-      setLookup({ status: 'done', ...request, context })
-    } catch (error) {
-      if (!controller.signal.aborted) setLookup({ status: 'failed', ...request, code: codeOf(error) })
-    }
-  }
-
-  function explain(item: Activity) {
-    const next = `${item.kind === 'issue' ? 'issue' : 'PR'} ${item.number}`
-    setRepo(item.repo)
-    setQuery(next)
-    void find(next, item.repo)
-  }
-
-  const focusQuery = () => queryRow.current?.querySelector<HTMLInputElement>('.db-field:not(.db-field-repo) input')?.focus()
-
-  function pick(name: string) {
-    setRepo(name)
-    setQuery('')
-    focusQuery()
-  }
-
-  function closeResult() {
-    looking.current?.abort()
-    setLookup({ status: 'idle' })
-    focusQuery()
-  }
+  useEffect(() => {
+    const onPop = () => setChosen(repoInAddress())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   const data = load.status === 'ready' ? load.data : null
-  const noRepositories = data && !data.repositories.items.length
+  // With nothing chosen yet, start on the most recently pushed repository.
+  const selected = chosen || data?.repositories.items[0]?.name || ''
+
+  const pick = useCallback((name: string) => {
+    setChosen(name)
+    try { localStorage.setItem(STORED, name) } catch { /* private browsing */ }
+    if (name !== repoInAddress()) window.history.pushState(null, '', `?${new URLSearchParams({ repo: name })}`)
+  }, [])
+
+  if (load.status === 'failed' && load.code === 401) {
+    return (
+      <div className="db-card db-notice" role="alert">
+        <p>Your GitHub access ended. Sign in again to see your repositories.</p>
+        <a className="cx-btn cx-btn-primary cx-btn-sm" href={signInUrl}>Sign in again</a>
+      </div>
+    )
+  }
 
   return (
-    <>
-      <div className="db-intro">
-        <h1>What do you want to understand?</h1>
-        <p>Look up a change and read the pull requests, commits and discussion behind it.</p>
-      </div>
-      <div ref={queryRow}>
-        <LookupForm
-          repo={repo} query={query} setRepo={setRepo} setQuery={setQuery}
-          repositories={data?.repositories.items.map(r => r.name) ?? []}
-          busy={lookup.status === 'loading'} submit={() => void find(query, repo)}
-        />
-      </div>
-      {lookup.status !== 'idle' && (
-        <LookupResult state={lookup} retry={() => void find(lookup.query, lookup.repo)} close={closeResult} />
-      )}
-
-      {load.status === 'failed' ? (
-        <div className="db-card db-notice" role="alert">
-          <p>
-            {load.code === 401
-              ? 'Your GitHub access ended. Sign in again to see your repositories and activity.'
-              : 'Couldn’t load your repositories and activity. You can still look up a change above.'}
-          </p>
-          {load.code === 401
-            ? <a className="cx-btn cx-btn-primary cx-btn-sm" href={signInUrl}>Sign in again</a>
-            : <button type="button" className="cx-btn cx-btn-ghost cx-btn-sm" onClick={() => void refresh()}>Try again</button>}
-        </div>
-      ) : (
-        <div className="db-grid" aria-busy={!data}>
-          <section className="db-card" aria-labelledby="db-activity-title">
-            <div className="db-card-head">
-              <h2 id="db-activity-title">Recent activity</h2>
-              <button type="button" className="db-icon-btn" aria-label="Refresh" onClick={() => void refresh()} disabled={!data}>
-                <RefreshCw size={15} className={data ? undefined : 'db-spin'} />
-              </button>
-            </div>
-            {!data ? <Skeleton rows={7} />
-              : noRepositories ? <p className="db-empty">Activity appears here once Contexa can read one of your repositories.</p>
-              : <ActivityList activity={data.activity} login={user.login} explain={explain} />}
-          </section>
-          <div className="db-side">
-            <section className="db-card" aria-labelledby="db-clients-title">
-              <div className="db-card-head"><h2 id="db-clients-title">Connected assistants</h2></div>
-              {data ? <Clients clients={data.clients} connect={() => setGuide(true)} /> : <Skeleton rows={2} />}
-            </section>
-            <section className="db-card" aria-labelledby="db-repos-title">
-              <div className="db-card-head">
-                <h2 id="db-repos-title">Repositories</h2>
-                {!!data?.repositories.total && <span>{data.repositories.total}</span>}
-              </div>
-              {!data ? <Skeleton rows={4} />
-                : noRepositories ? (
-                  <p className="db-empty">
-                    The Contexa GitHub App isn’t installed on any repository you can open. Public repositories still work: type one above. <a href={`${docs}#quickstart`}>Read the setup guide</a>
-                  </p>
-                ) : <Repositories repositories={data.repositories} pick={pick} />}
-            </section>
+    <div className="db-layout">
+      <aside className="db-side">
+        {load.status === 'loading'
+          ? <div className="db-card"><Skeleton rows={6} /></div>
+          : <Repositories repositories={data?.repositories ?? null} selected={selected} pick={pick} />}
+        <section className="db-card" aria-labelledby="db-clients-title">
+          <div className="db-card-head"><h2 id="db-clients-title">Connected assistants</h2></div>
+          {data ? <Clients clients={data.clients} connect={() => setGuide(true)} />
+            : load.status === 'loading' ? <Skeleton rows={2} />
+            : <p className="db-empty">Couldn’t load your connected apps.</p>}
+        </section>
+      </aside>
+      <div className="db-content">
+        {load.status === 'failed' && (
+          <div className="db-card db-notice" role="alert">
+            <p>Couldn’t load your repository list. You can still open one by typing owner/repo.</p>
+            <button type="button" className="cx-btn cx-btn-ghost cx-btn-sm" onClick={() => setAttempt(attempt + 1)}>Try again</button>
           </div>
-        </div>
-      )}
+        )}
+        {selected ? <RepositoryView key={selected} name={selected} login={user.login} />
+          : load.status === 'loading' ? <Skeleton rows={7} />
+          : (
+            <div className="db-card db-notice">
+              <p>
+                {data ? 'The Contexa GitHub App isn’t installed on any repository you can open. Public repositories still work: type owner/repo to open one. ' : 'Choose a repository to see its details. '}
+                <a href={`${docs}#quickstart`}>Read the setup guide</a>
+              </p>
+            </div>
+          )}
+      </div>
       {guide && <SetupGuide login={user.login} close={() => setGuide(false)} />}
-    </>
+    </div>
   )
 }
 
@@ -289,7 +218,7 @@ export default function Dashboard() {
         {session.status === 'signed-out' && (
           <div className="db-signin">
             <h1>Sign in to see your dashboard</h1>
-            <p>Contexa shows recent pull requests and issues from the repositories your GitHub account can read.</p>
+            <p>Choose a repository to see its pull requests, issues, commits and the context behind them.</p>
             <a className="cx-btn cx-btn-primary" href={signInUrl}>Sign in with GitHub</a>
           </div>
         )}

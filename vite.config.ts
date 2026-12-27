@@ -29,5 +29,5 @@ export default defineConfig({
     },
   ],
   // preview.proxy defaults to this as well.
-  server: { proxy: { '/auth/': toWorker, '/api/context': toWorker, '/api/dashboard': toWorker } },
+  server: { proxy: { '/auth/': toWorker, '/api/context': toWorker, '/api/dashboard': toWorker, '/api/repository': toWorker } },
 })

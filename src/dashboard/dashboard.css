@@ -5,18 +5,16 @@
 .db .db-main { padding-block: clamp(32px, 5vw, 56px) 96px; }
 .db :disabled { cursor: default; }
 
-.db .db-intro h1, .db .db-signin h1 { margin: 0; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; color: var(--c-text); text-wrap: balance; }
-.db .db-intro p { margin: 10px 0 0; font-size: 15px; }
+.db .db-signin h1 { margin: 0; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; color: var(--c-text); text-wrap: balance; }
 .db .db-signin { max-width: 440px; margin: 12vh auto; text-align: center; }
 .db .db-signin p { margin: 14px 0 24px; }
 
 /* Lookup: the one raised control on the page */
 .db .db-lookup {
-  display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr) auto; margin-top: 28px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: 20px;
   border: 1px solid var(--c-line-3); border-radius: var(--r-lg); background: var(--c-surface);
 }
 .db .db-field { min-width: 0; padding: 10px 16px 11px; }
-.db .db-field + .db-field { border-left: 1px solid var(--c-line); }
 .db .db-field span { display: block; font-size: 12px; line-height: 1.5; color: var(--c-muted); }
 .db .db-field input {
   width: 100%; padding: 0; border: 0; background: none; color: var(--c-text);
@@ -28,8 +26,11 @@
 
 /* Cards */
 .db .db-card { min-width: 0; border: 1px solid var(--c-line); border-radius: var(--r-lg); background: var(--c-bg-2); }
-.db .db-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; margin-top: 32px; }
-.db .db-side { display: grid; gap: 20px; }
+.db .db-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+.db .db-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; margin-top: 20px; }
+.db .db-side, .db .db-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.db .db-content { min-width: 0; }
+.db .db-below { margin-top: 20px; }
 .db .db-card-head { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 10px 0 18px; }
 .db .db-card-head h2 { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -.01em; color: var(--c-text); }
 .db .db-card-head > span { padding-right: 8px; font-size: 13px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
@@ -66,9 +67,47 @@
 .db .db-rows b { display: block; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--c-text); overflow-wrap: anywhere; }
 .db .db-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text-2); }
 .db .db-mark .cx-logo { filter: none; opacity: 1; }
-.db .db-repo { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--c-text); text-align: left; overflow-wrap: anywhere; }
-.db .db-repo:hover { color: var(--c-accent-2); }
-.db .db-repo svg { flex: none; color: var(--c-muted); }
+
+/* Repository picker */
+.db .db-picker-toggle { display: none; }
+.db .db-search { width: calc(100% - 24px); height: 34px; margin: 0 12px 8px; padding: 0 10px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text); font: 400 13.5px var(--f-sans); }
+.db .db-repo-list { max-height: 420px; overflow-y: auto; padding: 0 6px 8px !important; }
+.db .db-repo-list button { display: block; width: 100%; padding: 7px 10px; border-radius: var(--r-md); text-align: left; }
+.db .db-repo-list button:hover { background: var(--c-hover); }
+.db .db-repo-list button[aria-current] { background: var(--c-accent-soft); }
+.db .db-repo-list b { display: flex; align-items: center; gap: 6px; font-size: 13.5px; line-height: 1.4; font-weight: 500; color: var(--c-text); overflow-wrap: anywhere; }
+.db .db-repo-list svg { flex: none; color: var(--c-muted); }
+.db .db-repo-list small { display: block; font-size: 12px; color: var(--c-muted); }
+
+/* Selected repository */
+.db .db-repo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.db .db-repo-head > div:first-child { min-width: 0; }
+.db .db-repo-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.25; font-weight: 600; letter-spacing: -.025em; color: var(--c-text); overflow-wrap: anywhere; }
+.db .db-badge { padding: 2px 8px; border: 1px solid var(--c-line-3); border-radius: 99px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--c-muted); }
+.db .db-repo-head p { margin: 8px 0 0; max-width: 70ch; font-size: 14.5px; line-height: 1.55; }
+.db .db-repo-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+.db .db-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0 0; border: 1px solid var(--c-line); border-radius: var(--r-lg); background: var(--c-bg-2); }
+.db .db-stats > div { padding: 12px 18px 14px; }
+.db .db-stats > div + div { border-left: 1px solid var(--c-line-2); }
+.db .db-stats dt { font-size: 12.5px; color: var(--c-muted); }
+.db .db-stats dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; color: var(--c-text); font-variant-numeric: tabular-nums; }
+.db .db-about { margin: 0; padding: 0 18px 14px; }
+.db .db-about > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 13px; }
+.db .db-about dt { color: var(--c-muted); }
+.db .db-about dd { margin: 0; min-width: 0; text-align: right; color: var(--c-text-2); overflow-wrap: anywhere; }
+.db .db-about a, .db .db-people a { color: var(--c-accent-2); }
+.db .db-bar { display: flex; gap: 2px; height: 8px; margin: 0 18px 10px; overflow: hidden; border-radius: 99px; }
+.db .db-people { padding: 0 18px 14px !important; }
+.db .db-people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 13px; color: var(--c-muted); }
+.db .db-people li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.db .db-people i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; }
+.db .db-history li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; padding: 11px 18px; border-top: 1px solid var(--c-line-2); }
+.db .db-history code { font-size: 12.5px; line-height: 1.7; color: var(--c-accent-2); }
+.db .db-history a { font-size: 14px; color: var(--c-text); overflow-wrap: anywhere; }
+.db .db-history p { margin: 2px 0 0; font-size: 12.5px; color: var(--c-muted); }
+.db .db-tabs { display: flex; gap: 4px; }
+.db .db-tabs button { height: 30px; padding: 0 10px; border-radius: var(--r-sm); font-size: 14px; font-weight: 600; color: var(--c-muted); }
+.db .db-tabs button[aria-pressed="true"] { background: var(--c-hover); color: var(--c-text); }
 
 /* Lookup result */
 .db .db-result { margin-top: 16px; border-color: var(--c-line-3); scroll-margin: 76px 0 24px; }
@@ -100,7 +139,9 @@
 .db .db-notice { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; }
 .db .db-notice p { margin: 0; font-size: 14px; }
 .db .db-notice .cx-btn { flex: none; }
-.db .db-card.db-notice { margin-top: 32px; }
+.db .db-content > .db-card.db-notice { margin-bottom: 20px; }
+.db .db-notice a { color: var(--c-accent-2); }
+.db .db-notice a.cx-btn-primary { color: var(--c-bg); }
 .db .db-result .db-notice { border-top: 1px solid var(--c-line-2); }
 
 .db .db-skeleton { display: grid; gap: 14px; padding: 8px 18px 22px; }
@@ -108,17 +149,31 @@
 .db .db-spin { animation: cx-spin .9s linear infinite; }
 @keyframes db-pulse { to { opacity: .45; } }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .db .db-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 800px) {
+  .db .db-layout { grid-template-columns: minmax(0, 1fr); }
+  .db .db-picker .db-card-head { display: none; }
+  .db .db-picker-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; font-size: 14px; font-weight: 500; color: var(--c-text); text-align: left; overflow-wrap: anywhere; }
+  .db .db-picker-body { display: none; }
+  .db .db-picker[data-open="true"] .db-picker-body { display: block; }
+  .db .db-search { font-size: 16px; }
+  /* The repository comes first; assistants follow it. */
+  .db .db-side { display: contents; }
+  .db .db-side > :last-child { order: 1; }
 }
 @media (max-width: 700px) {
   .db .db-lookup { grid-template-columns: minmax(0, 1fr); }
-  .db .db-field + .db-field { border-left: 0; border-top: 1px solid var(--c-line); }
   .db .db-field input { font-size: 16px; }
   .db .db-lookup .cx-btn { align-self: auto; }
   .db .db-activity li { grid-template-columns: 20px minmax(0, 1fr); }
   .db .db-activity .cx-btn { grid-column: 2; justify-self: start; }
   .db .db-wide-only { display: none; }
+  .db .db-repo-head { flex-direction: column; }
+  .db .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .db .db-stats > div:nth-child(3) { border-left: 0; }
+  .db .db-stats > div:nth-child(n + 3) { border-top: 1px solid var(--c-line-2); }
   .db .db-result-head .cx-btn { width: 32px; padding: 0; }
   .db .db-notice { flex-direction: column; align-items: flex-start; }
 }

@@ -26,6 +26,29 @@ export type DashboardData = {
   clients: { name: string; connected_at: number }[] | null
 }
 
+/** One repository in detail. A null section couldn't be read; an empty one has nothing in it. */
+export type RepositoryDetails = {
+  name: string
+  url: string
+  private: boolean
+  archived: boolean
+  description: string | null
+  homepage: string | null
+  default_branch: string
+  license: string | null
+  stars: number
+  forks: number
+  created_at: string
+  pushed_at: string | null
+  /** null when GitHub's answer doesn't give an exact number. */
+  open: { pulls: number | null; issues: number | null }
+  activity: Activity[] | null
+  commits: { sha: string; url: string; message: string; author: string | null; date: string | null }[] | null
+  contributors: { login: string; url: string | null; commits: number }[] | null
+  languages: { name: string; bytes: number }[] | null
+  releases: { name: string; url: string; published_at: string | null }[] | null
+}
+
 type Comment = { by?: string | null; text: string; url?: string | null; path?: string | null; line?: number | null }
 
 export type Thread = {
@@ -72,6 +95,9 @@ async function get<T>(url: string, signal: AbortSignal): Promise<T> {
 }
 
 export const getDashboard = (signal: AbortSignal) => get<DashboardData>('/api/dashboard', signal)
+
+export const getRepository = (repo: string, signal: AbortSignal) =>
+  get<RepositoryDetails>(`/api/repository?${new URLSearchParams({ repo })}`, signal)
 
 export const getContext = (query: string, repo: string, signal: AbortSignal) =>
   get<Context>(`/api/context?${new URLSearchParams({ query, repo })}`, signal)
