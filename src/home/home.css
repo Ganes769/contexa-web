@@ -446,25 +446,28 @@ html:has(.home) { background: #08090a; color-scheme: dark; }
 }
 
 /* How it works */
-.home .cx-diagram { border: 1px solid var(--c-line); border-radius: var(--r-lg); background: radial-gradient(ellipse 60% 80% at 35% 50%, rgba(139, 156, 255, .05), transparent 70%), var(--c-bg-2); padding: clamp(24px, 4vw, 48px) clamp(12px, 3vw, 40px); }
-.home .cx-diagram-h { width: 100%; height: auto; display: block; overflow: visible; }
-.home .cx-wire { stroke: rgba(255, 255, 255, .14); stroke-width: 1; }
-.home .cx-signal { stroke: var(--c-accent-2); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 8 92; stroke-dashoffset: 8; animation: cx-signal 2.7s var(--ease) infinite; }
-.home .cx-node { fill: var(--c-surface); stroke: rgba(255, 255, 255, .12); }
-.home .cx-node-core { stroke: rgba(139, 156, 255, .55); fill: #15172a; }
-.home .cx-node-label { fill: var(--c-text); font-size: 13px; font-weight: 500; text-anchor: middle; font-family: var(--f-sans); }
-.home .cx-node-sub { fill: var(--c-muted); font-size: 11.5px; text-anchor: middle; font-family: var(--f-mono); }
-.home .cx-diagram-v { display: none; list-style: none; margin: 0; padding: 0; }
-.home .cx-diagram-v li { position: relative; display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 16px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); }
-.home .cx-diagram-v li + li { margin-top: 28px; }
-.home .cx-diagram-v li + li::before { content: ''; position: absolute; left: 50%; top: -29px; height: 28px; width: 1px; background: linear-gradient(var(--c-line-3), var(--c-accent)); }
-.home .cx-diagram-v li[data-core="true"] { border-color: rgba(139, 156, 255, .5); }
-.home .cx-diagram-v b { font-weight: 500; font-size: 14px; }
-.home .cx-diagram-v span { font-family: var(--f-mono); font-size: 11.5px; color: var(--c-muted); }
-@media (max-width: 760px) {
-  .home .cx-diagram-h { display: none; }
-  .home .cx-diagram-v { display: block; }
-}
+.home .cx-diagram { margin: 0; display: flex; flex-direction: column; align-items: center; border: 1px solid var(--c-line); border-radius: var(--r-lg); background: radial-gradient(ellipse 70% 40% at 50% 45%, rgba(139, 156, 255, .08), transparent 70%), var(--c-bg-2); padding: clamp(20px, 4vw, 48px) clamp(10px, 3vw, 40px); }
+.home .cx-diagram ul { list-style: none; margin: 0; padding: 0; }
+.home .cx-graph-sources, .home .cx-graph-merge { width: 100%; max-width: 640px; }
+.home .cx-graph-sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home .cx-graph-sources .cx-graph-card { margin: 0 clamp(3px, 1vw, 8px); }
+.home .cx-graph-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 4px; border: 1px solid var(--c-line-3); border-radius: var(--r-md); background: var(--c-surface); text-align: center; }
+.home .cx-graph-card[data-live="false"] { border-style: dashed; border-color: var(--c-line); }
+.home .cx-graph-card .cx-logo { width: 22px; height: 22px; filter: none; opacity: 1; }
+.home .cx-graph-card .cx-mono-mark { height: 22px; line-height: 22px; }
+.home .cx-graph-card b, .home .cx-graph-node b { font-weight: 500; font-size: 14px; color: var(--c-text); }
+.home .cx-graph-card > span:last-child { font-size: 11px; color: var(--c-muted); }
+.home .cx-graph-merge { display: block; height: 64px; }
+.home .cx-graph-link { display: block; width: 2px; height: 40px; overflow: visible; }
+.home .cx-wire { fill: none; stroke: rgba(255, 255, 255, .18); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.home .cx-wire-planned { stroke-dasharray: 4 4; stroke: rgba(255, 255, 255, .12); }
+.home .cx-signal { fill: none; stroke: var(--c-accent-2); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 8 92; stroke-dashoffset: 8; animation: cx-signal 2.7s var(--ease) infinite; }
+.home .cx-graph-node { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 260px); padding: 14px 16px; border: 1px solid var(--c-line-3); border-radius: var(--r-md); background: var(--c-surface); }
+.home .cx-graph-node > div span { display: block; font-family: var(--f-mono); font-size: 11.5px; color: var(--c-muted); }
+.home .cx-graph-core { border-color: rgba(139, 156, 255, .55); background: #15172a; box-shadow: 0 0 40px rgba(139, 156, 255, .18); }
+.home .cx-graph-clients { width: 100%; max-width: 640px; padding: clamp(10px, 2vw, 16px); border: 1px solid var(--c-line); border-radius: var(--r-lg); }
+.home .cx-graph-clients p { margin: 0 0 12px; text-align: center; font-size: 13px; color: var(--c-muted); }
+.home .cx-graph-clients ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.5vw, 12px); }
 
 .home .cx-steps-row { list-style: none; margin: clamp(40px, 6vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); }
 .home .cx-steps-row li { padding-top: 20px; border-top: 1px solid var(--c-line); }

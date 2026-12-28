@@ -121,42 +121,74 @@ export function Features() {
 
 /* ---------- How it works ---------- */
 
-const nodes = [
-  { id: 'github', label: 'GitHub', sub: 'PRs, issues, commits' },
-  { id: 'contexa', label: 'Contexa', sub: 'Your Worker' },
-  { id: 'mcp', label: 'MCP', sub: 'explain_context' },
-  { id: 'ai', label: 'AI assistant', sub: 'Answers with sources' },
+type GraphItem = { logo?: string; mark?: string; name: string; note: string; live: boolean }
+
+const graphSources: GraphItem[] = [
+  { logo: 'github', name: 'GitHub', note: 'Live', live: true },
+  { logo: 'slack', name: 'Slack', note: 'Planned', live: false },
+  { logo: 'jira', name: 'Jira', note: 'Planned', live: false },
+  { logo: 'linear', name: 'Linear', note: 'Planned', live: false },
 ]
 
-function Diagram() {
-  const x = [80, 340, 620, 880]
+const graphClients: GraphItem[] = [
+  { logo: 'claude', name: 'Claude', note: 'Documented', live: true },
+  { mark: 'GPT', name: 'ChatGPT', note: 'Documented', live: true },
+  { logo: 'codex', name: 'Codex', note: 'Documented', live: true },
+  { logo: 'cursor', name: 'Cursor', note: 'Untested', live: false },
+  { logo: 'copilot', name: 'Copilot', note: 'Untested', live: false },
+  { logo: 'windsurf', name: 'Windsurf', note: 'Untested', live: false },
+]
+
+function GraphCard({ item }: { item: GraphItem }) {
   return (
-    <div className="cx-diagram">
-      <svg className="cx-diagram-h" viewBox="0 0 960 150" role="img" aria-label="GitHub sends evidence to Contexa, which serves it over MCP to your AI assistant">
-        <defs>
-          <radialGradient id="cx-glow"><stop offset="0" stopColor="#8B9CFF" stopOpacity=".35" /><stop offset="1" stopColor="#8B9CFF" stopOpacity="0" /></radialGradient>
-        </defs>
-        <circle cx={x[1]} cy="60" r="70" fill="url(#cx-glow)" />
-        {x.slice(0, -1).map((from, i) => (
-          <g key={i}>
-            <line x1={from + 52} y1="60" x2={x[i + 1] - 52} y2="60" className="cx-wire" />
-            <line x1={from + 52} y1="60" x2={x[i + 1] - 52} y2="60" className="cx-signal" style={{ animationDelay: `${i * 0.9}s` }} pathLength="100" />
-          </g>
-        ))}
-        {nodes.map((n, i) => (
-          <g key={n.id} transform={`translate(${x[i]} 60)`}>
-            <rect x="-52" y="-22" width="104" height="44" rx="8" className={i === 1 ? 'cx-node cx-node-core' : 'cx-node'} />
-            {n.id === 'contexa' && <image href="/contexa.svg" x="-38" y="-8" width="16" height="16" />}
-            {n.id === 'github' && <image href="/logos/github.svg" x="-40" y="-8" width="16" height="16" className="cx-svg-mono" />}
-            <text x={n.id === 'contexa' || n.id === 'github' ? 8 : 0} y="5" className="cx-node-label">{n.label}</text>
-            <text y="48" className="cx-node-sub">{n.sub}</text>
-          </g>
-        ))}
+    <li className="cx-graph-card" data-live={item.live}>
+      {item.logo ? <Logo name={item.logo} size={22} /> : <span className="cx-mono-mark">{item.mark}</span>}
+      <b>{item.name}</b>
+      <span>{item.note}</span>
+    </li>
+  )
+}
+
+/** A vertical wire. The moving signal is drawn only where data flows today. */
+function Wire({ delay }: { delay: number }) {
+  return (
+    <svg className="cx-graph-link" viewBox="0 0 2 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M1 0V40" className="cx-wire" />
+      <path d="M1 0V40" className="cx-signal" style={{ animationDelay: `${delay}s` }} pathLength="100" />
+    </svg>
+  )
+}
+
+function Diagram() {
+  // Column centres of the four sources, in viewBox units.
+  const columns = [50, 150, 250, 350]
+  const path = (x: number) => `M${x} 0C${x} 36 200 28 200 64`
+  return (
+    <figure className="cx-diagram" aria-label="Contexa reads from GitHub today, with Slack, Jira and Linear planned, and serves it over MCP to AI assistants">
+      <ul className="cx-graph-sources" aria-label="Sources">
+        {graphSources.map(s => <GraphCard key={s.name} item={s} />)}
+      </ul>
+      <svg className="cx-graph-merge" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
+        {graphSources.map((s, i) => <path key={s.name} d={path(columns[i])} className={s.live ? 'cx-wire' : 'cx-wire cx-wire-planned'} />)}
+        {graphSources.map((s, i) => s.live && <path key={s.name} d={path(columns[i])} className="cx-signal" pathLength="100" />)}
       </svg>
-      <ol className="cx-diagram-v" aria-hidden="true">
-        {nodes.map(n => <li key={n.id} data-core={n.id === 'contexa'}><b>{n.label}</b><span>{n.sub}</span></li>)}
-      </ol>
-    </div>
+      <div className="cx-graph-node cx-graph-core">
+        <img src="/contexa.svg" width="28" height="28" alt="" />
+        <div><b>Contexa</b><span>Your Worker</span></div>
+      </div>
+      <Wire delay={0.9} />
+      <div className="cx-graph-node">
+        <span className="cx-mono-mark">{'{}'}</span>
+        <div><b>MCP</b><span>explain_context</span></div>
+      </div>
+      <Wire delay={1.8} />
+      <div className="cx-graph-clients">
+        <p>AI assistants answer with sources</p>
+        <ul aria-label="AI assistants">
+          {graphClients.map(c => <GraphCard key={c.name} item={c} />)}
+        </ul>
+      </div>
+    </figure>
   )
 }
 

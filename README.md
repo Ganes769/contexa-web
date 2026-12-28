@@ -17,7 +17,7 @@ Use `npm run build` to type-check the project and generate `dist/`. Use `npm run
 
 The Vite dev and preview servers provide `POST /api/waitlist`. They save one JSON file per unique email under `~/.contexa-web/waitlist/`. To change the storage directory, set `CONTEXA_WAITLIST_DIR` in the shell before starting the server. Keep it outside the served project. No invitations are sent automatically.
 
-Static hosting only serves the files in `dist/`. For a live waitlist, provide an endpoint at `/api/waitlist` or set `VITE_WAITLIST_ENDPOINT` before building. The form sends JSON such as `{"email":"dev@example.com"}` and shows success when the server returns a 2xx response with `{"ok":true}`.
+On Vercel, `vercel.json` forwards `/api/waitlist` to the Contexa Worker, which saves emails in the `waitlist` table of its D1 database (migration `0006_waitlist.sql`). To use another service, set `VITE_WAITLIST_ENDPOINT` before building. The form sends JSON such as `{"email":"dev@example.com"}` and shows success when the server returns a 2xx response with `{"ok":true}`.
 
 ## GitHub sign-in
 
@@ -29,7 +29,7 @@ On Vercel, `vercel.json` forwards `/auth/*`, `/api/context`, `/api/dashboard` an
 
 ## Before publishing
 
-- Set `VITE_CONTACT_EMAIL` to replace the default contact address, `hello@contexa.dev`.
+- Set `VITE_CONTACT_EMAIL` to show a contact address on `/support` and `/privacy`. Without it, both pages point to GitHub issues.
 - The interactive demo and [MCP tool call](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) use fictional project data. Edit the demo questions, answers and sources in `src/home/demoData.ts` and the setup snippets in `src/home/Sections.tsx`. Replay runs locally in the browser.
 
 The Contexa mark is `public/contexa.svg`. PNG exports (mark, app icon, and lockups for dark and light backgrounds) are in `public/brand/`. Third-party marks in `public/logos` come from [SVGL](https://svgl.app/) and [Devicon](https://github.com/devicons/devicon/tree/master/icons/jira) and belong to their respective owners. Geist and Geist Mono are served locally via Fontsource.

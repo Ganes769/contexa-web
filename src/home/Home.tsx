@@ -137,13 +137,11 @@ function Closing({ signup }: SignupProps) {
   )
 }
 
-const contact = `mailto:${import.meta.env.VITE_CONTACT_EMAIL || 'hello@contexa.dev'}`
-
 const footer: [string, [string, string][]][] = [
   ['Product', [['Overview', '#product'], ['How it works', '#how-it-works'], ['Integrations', '#integrations']]],
   ['Developers', [['Quickstart', `${docs}#quickstart`], ['Tool reference', `${docs}#explain-context`], ['Deploy', `${docs}#deploy`], ['Troubleshooting', `${docs}#troubleshooting`]]],
   ['Resources', [['Documentation', docs], ['GitHub', github], ['Report an issue', `${github}/issues`]]],
-  ['Company', [['Contact', contact]]],
+  ['Company', [['Support', '/support'], ['Privacy policy', '/privacy']]],
 ]
 
 function Footer() {
