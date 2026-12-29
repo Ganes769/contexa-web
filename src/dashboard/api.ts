@@ -6,6 +6,9 @@ export type Repository = {
   /** Open issues and pull requests together; GitHub counts them as one. */
   open: number
   pushed_at: string | null
+  /** Where the App installation is. Both are absent on an older Worker. */
+  source?: 'personal' | 'org'
+  org?: { id: number; name: string } | null
 }
 
 export type Activity = {

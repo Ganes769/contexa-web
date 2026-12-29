@@ -103,7 +103,7 @@ html:has(.home) { background: #08090a; color-scheme: dark; }
 .home .cx-menu { display: none; width: 36px; height: 36px; place-items: center; border-radius: var(--r-md); color: var(--c-text-2); }
 .home .cx-menu:hover { background: var(--c-hover); color: var(--c-text); }
 
-@media (max-width: 860px) {
+@media (max-width: 1080px) {
   .home .cx-menu { display: grid; }
   .home .cx-link-quiet { display: none; }
   .home .cx-header-actions { gap: 8px; }
@@ -455,16 +455,18 @@ html:has(.home) { background: #08090a; color-scheme: dark; }
 .home .cx-graph-card[data-live="false"] { border-style: dashed; border-color: var(--c-line); }
 .home .cx-graph-card .cx-logo { width: 22px; height: 22px; filter: none; opacity: 1; }
 .home .cx-graph-card .cx-mono-mark { height: 22px; line-height: 22px; }
-.home .cx-graph-card b, .home .cx-graph-node b { font-weight: 500; font-size: 14px; color: var(--c-text); }
+.home .cx-graph-card b, .home .cx-graph-core b { font-weight: 500; font-size: 14px; color: var(--c-text); }
 .home .cx-graph-card > span:last-child { font-size: 11px; color: var(--c-muted); }
 .home .cx-graph-merge { display: block; height: 64px; }
 .home .cx-graph-link { display: block; width: 2px; height: 40px; overflow: visible; }
 .home .cx-wire { fill: none; stroke: rgba(255, 255, 255, .18); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .home .cx-wire-planned { stroke-dasharray: 4 4; stroke: rgba(255, 255, 255, .12); }
 .home .cx-signal { fill: none; stroke: var(--c-accent-2); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 8 92; stroke-dashoffset: 8; animation: cx-signal 2.7s var(--ease) infinite; }
-.home .cx-graph-node { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 260px); padding: 14px 16px; border: 1px solid var(--c-line-3); border-radius: var(--r-md); background: var(--c-surface); }
-.home .cx-graph-node > div span { display: block; font-family: var(--f-mono); font-size: 11.5px; color: var(--c-muted); }
+.home .cx-graph-core { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); padding: 14px 16px; border: 1px solid var(--c-line-3); border-radius: var(--r-md); background: var(--c-surface); }
+.home .cx-graph-core > div span { display: block; font-family: var(--f-mono); font-size: 11.5px; color: var(--c-muted); }
 .home .cx-graph-core { border-color: rgba(139, 156, 255, .55); background: #15172a; box-shadow: 0 0 40px rgba(139, 156, 255, .18); }
+.home .cx-graph-protocol { margin: 0; font-size: 12px; color: var(--c-text-2); }
+.home .cx-graph-protocol::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: middle; border-radius: 50%; background: var(--c-accent-2); }
 .home .cx-graph-clients { width: 100%; max-width: 640px; padding: clamp(10px, 2vw, 16px); border: 1px solid var(--c-line); border-radius: var(--r-lg); }
 .home .cx-graph-clients p { margin: 0 0 12px; text-align: center; font-size: 13px; color: var(--c-muted); }
 .home .cx-graph-clients ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.5vw, 12px); }
@@ -560,3 +562,27 @@ html:has(.home) { background: #08090a; color-scheme: dark; }
   .home *, .home *::before, .home *::after { animation: none !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
   .home .cx-signal { display: none; }
 }
+
+/* ---------- Pricing ---------- */
+.home .cx-pricing { max-width: 960px; padding-block: var(--section); }
+.home .cx-pricing h1 { margin: 0; font-size: clamp(40px, 6vw, 72px); line-height: 1.05; letter-spacing: -.055em; text-wrap: balance; }
+.home .cx-pricing-intro { max-width: 56ch; margin: 16px 0 40px; font-size: 17px; }
+.home .cx-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.home .cx-plan {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+  padding: clamp(24px, 4vw, 40px); background: var(--c-bg-2); border: 1px solid var(--c-line); border-radius: var(--r-lg);
+}
+.home .cx-plan h2 { font-size: 18px; font-weight: 500; }
+.home .cx-plan .cx-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-end; gap: 8px; min-height: 48px; font-size: clamp(24px, 3vw, 32px); color: var(--c-text); line-height: 1.15; letter-spacing: -.04em; }
+.home .cx-plan-price small { font-size: 14px; letter-spacing: 0; color: var(--c-muted); }
+.home .cx-plan ul { display: grid; align-self: stretch; gap: 10px; margin: 8px 0 24px; padding: 20px 0 0; border-top: 1px solid var(--c-line); list-style: none; font-size: 14px; color: var(--c-text-2); }
+.home .cx-plan li { display: flex; gap: 10px; }
+.home .cx-plan li svg { flex: none; margin-top: 3px; color: var(--c-accent); }
+.home .cx-plan .cx-btn { align-self: stretch; margin-top: auto; }
+.home .cx-plan .cx-plan-note { align-self: stretch; min-height: 3.2em; font-size: 13px; color: var(--c-muted); text-align: center; }
+.home .cx-faq { margin-top: 72px; }
+.home .cx-faq h2 { margin-bottom: 12px; font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.home .cx-faq details { border-bottom: 1px solid var(--c-line); }
+.home .cx-faq summary { padding: 16px 0; cursor: pointer; font-weight: 500; color: var(--c-text); }
+.home .cx-faq details p { max-width: 68ch; margin: 0 0 18px; }
+@media (max-width: 640px) { .home .cx-plans { grid-template-columns: 1fr; } }

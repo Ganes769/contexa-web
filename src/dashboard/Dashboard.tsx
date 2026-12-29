@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ChevronsUpDown, Lock, Plug } from 'lucide-react'
-import { signInUrl, useSession, type GitHubUser } from '../auth'
+import { installUrl, signInUrl, useSession, type GitHubUser } from '../auth'
 import Account from '../home/Account'
 import SetupGuide from '../home/SetupGuide'
 import { docs, Logo } from '../home/ui'
-import { ApiError, disconnectJira, getDashboard, timeAgo, type DashboardData } from './api'
+import { ApiError, disconnectJira, getDashboard, timeAgo, type DashboardData, type Repository } from './api'
 import RepositoryView, { Skeleton } from './RepositoryView'
 import '../home/home.css'
 import './dashboard.css'
@@ -100,6 +100,19 @@ function Jira({ jira }: { jira: NonNullable<DashboardData['jira']> | null }) {
   )
 }
 
+// One group per organization, plus one for personal repositories. An older Worker sends
+// neither field, so everything stays in a single group without a heading.
+function byAccount(repos: Repository[]) {
+  const groups = new Map<string, Repository[]>()
+  for (const repo of repos) {
+    const label = repo.org?.name ?? (repo.source === 'personal' ? 'Personal' : '')
+    const group = groups.get(label)
+    if (group) group.push(repo)
+    else groups.set(label, [repo])
+  }
+  return [...groups]
+}
+
 function Repositories({ repositories, selected, pick }: {
   repositories: DashboardData['repositories'] | null
   selected: string
@@ -110,6 +123,7 @@ function Repositories({ repositories, selected, pick }: {
   const items = repositories?.items ?? []
   const term = search.trim()
   const shown = items.filter(repo => repo.name.toLowerCase().includes(term.toLowerCase()))
+  const groups = byAccount(shown)
   // Any other repository the user can read, public ones included, opens by its full name.
   const other = REPO_NAME.test(term) && !items.some(repo => repo.name.toLowerCase() === term.toLowerCase()) ? term : ''
 
@@ -129,26 +143,33 @@ function Repositories({ repositories, selected, pick }: {
         <span>{selected || 'Choose a repository'}</span><ChevronsUpDown size={15} aria-hidden="true" />
       </button>
       <div className="db-picker-body">
-        <form onSubmit={e => { e.preventDefault(); const name = other || shown[0]?.name; if (name) choose(name) }}>
+        <form onSubmit={e => { e.preventDefault(); const name = other || groups[0]?.[1][0].name; if (name) choose(name) }}>
           <input
             className="db-search" type="search" value={search} onChange={e => setSearch(e.target.value)}
             aria-label="Find a repository, or type owner/repo" placeholder="Find or type owner/repo"
             autoComplete="off" autoCapitalize="none" spellCheck={false}
           />
         </form>
-        <ul className="db-repo-list">
-          {shown.map(repo => (
-            <li key={repo.name}>
-              <button type="button" aria-current={repo.name === selected || undefined} onClick={() => choose(repo.name)}>
-                <b>
-                  {repo.name}
-                  {repo.private && <><Lock size={12} aria-hidden="true" /><span className="sr-only">(private)</span></>}
-                </b>
-                <small>{[repo.language, repo.pushed_at && `pushed ${timeAgo(repo.pushed_at)}`].filter(Boolean).join(', ')}</small>
-              </button>
-            </li>
+        <div className="db-repo-list">
+          {groups.map(([label, repos]) => (
+            <section key={label}>
+              {label && <h3>{label}</h3>}
+              <ul>
+                {repos.map(repo => (
+                  <li key={repo.name}>
+                    <button type="button" aria-current={repo.name === selected || undefined} onClick={() => choose(repo.name)}>
+                      <b>
+                        {repo.name}
+                        {repo.private && <><Lock size={12} aria-hidden="true" /><span className="sr-only">(private)</span></>}
+                      </b>
+                      <small>{[repo.language, repo.pushed_at && `pushed ${timeAgo(repo.pushed_at)}`].filter(Boolean).join(', ')}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
         {other && <button type="button" className="cx-btn cx-btn-ghost cx-btn-sm db-wide" onClick={() => choose(other)}>Open {other}</button>}
         {!other && !!term && !shown.length && <p className="db-empty">No match. Type the full owner/repo to open another one.</p>}
         {repositories && repositories.total > items.length && <p className="db-foot">Listing {items.length} of {repositories.total}. Type owner/repo for the others.</p>}
@@ -156,6 +177,8 @@ function Repositories({ repositories, selected, pick }: {
           <p className="db-foot"><a href={repositories.manage_url} target="_blank" rel="noreferrer">Manage repository access on GitHub</a></p>
         )}
       </div>
+      {/* Outside the collapsible body, so it shows on small screens without opening the picker. */}
+      {installUrl && <p className="db-install"><a href={installUrl}>Install for your organization</a></p>}
     </section>
   )
 }

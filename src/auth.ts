@@ -10,6 +10,15 @@ export const signInUrl = '/auth/github'
 /** Where the Worker sends the user after signing in. */
 export const dashboardUrl = '/dashboard'
 
+/** The GitHub App's URL name, as in github.com/apps/<slug>. Empty until it is filled in. */
+const appSlug: string = ''
+
+/**
+ * Where the App is installed on an account or organization. Send only signed-in users:
+ * the Worker records nothing for an install without a session.
+ */
+export const installUrl = appSlug ? `https://github.com/apps/${appSlug}/installations/new` : null
+
 export type GitHubUser = { id: number; login: string }
 
 export type Session =

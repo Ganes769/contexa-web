@@ -14,6 +14,7 @@
     { "source": "/.well-known/oauth-authorization-server", "destination": "https://contexa.ganesh-mcp.workers.dev/.well-known/oauth-authorization-server" },
     { "source": "/docs", "destination": "/index.html" },
     { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/pricing", "destination": "/index.html" },
     { "source": "/privacy", "destination": "/index.html" },
     { "source": "/support", "destination": "/index.html" }
   ]

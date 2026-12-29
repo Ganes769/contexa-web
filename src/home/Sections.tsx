@@ -164,7 +164,7 @@ function Diagram() {
   const columns = [50, 150, 250, 350]
   const path = (x: number) => `M${x} 0C${x} 36 200 28 200 64`
   return (
-    <figure className="cx-diagram" aria-label="Contexa reads from GitHub today, with Slack, Jira and Linear planned, and serves it over MCP to AI assistants">
+    <figure className="cx-diagram" aria-label="Contexa is the context layer between sources and AI assistants. Assistants call explain_context over MCP.">
       <ul className="cx-graph-sources" aria-label="Sources">
         {graphSources.map(s => <GraphCard key={s.name} item={s} />)}
       </ul>
@@ -172,15 +172,12 @@ function Diagram() {
         {graphSources.map((s, i) => <path key={s.name} d={path(columns[i])} className={s.live ? 'cx-wire' : 'cx-wire cx-wire-planned'} />)}
         {graphSources.map((s, i) => s.live && <path key={s.name} d={path(columns[i])} className="cx-signal" pathLength="100" />)}
       </svg>
-      <div className="cx-graph-node cx-graph-core">
+      <div className="cx-graph-core">
         <img src="/contexa.svg" width="28" height="28" alt="" />
-        <div><b>Contexa</b><span>Your Worker</span></div>
+        <div><b>Contexa</b><span>Engineering context layer</span></div>
       </div>
       <Wire delay={0.9} />
-      <div className="cx-graph-node">
-        <span className="cx-mono-mark">{'{}'}</span>
-        <div><b>MCP</b><span>explain_context</span></div>
-      </div>
+      <p className="cx-graph-protocol"><code>explain_context</code> over MCP</p>
       <Wire delay={1.8} />
       <div className="cx-graph-clients">
         <p>AI assistants answer with sources</p>
