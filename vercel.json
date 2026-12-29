@@ -5,6 +5,7 @@
     { "source": "/api/context", "destination": "https://contexa.ganesh-mcp.workers.dev/api/context" },
     { "source": "/api/dashboard", "destination": "https://contexa.ganesh-mcp.workers.dev/api/dashboard" },
     { "source": "/api/repository", "destination": "https://contexa.ganesh-mcp.workers.dev/api/repository" },
+    { "source": "/api/search/:source", "destination": "https://contexa.ganesh-mcp.workers.dev/api/search/:source" },
     { "source": "/api/waitlist", "destination": "https://contexa.ganesh-mcp.workers.dev/api/waitlist" },
     { "source": "/mcp", "destination": "https://contexa.ganesh-mcp.workers.dev/mcp" },
     { "source": "/authorize", "destination": "https://contexa.ganesh-mcp.workers.dev/authorize" },

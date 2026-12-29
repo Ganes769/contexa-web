@@ -1,7 +1,7 @@
 import { useEffect, useRef, type FormEvent, type ReactNode } from 'react'
 import { ExternalLink, LoaderCircle, Search, X } from 'lucide-react'
 import { CopyButton } from '../home/ui'
-import { timeAgo, type Context, type Thread } from './api'
+import { timeAgo, type Context, type JiraIssueContext, type Thread } from './api'
 import { StateIcon } from './StateIcon'
 
 export type LookupState =
@@ -25,7 +25,7 @@ export function LookupForm({ query, busy, setQuery, submit }: FormProps) {
   return (
     <form className="db-lookup" onSubmit={onSubmit}>
       <label className="db-field">
-        <span>Pull request, issue, file or topic</span>
+        <span>Pull request, issue, Jira key, file or topic</span>
         <input
           value={query} onChange={e => setQuery(e.target.value)} required
           placeholder="PR 12, issue 8, src/index.ts or auth"
@@ -69,11 +69,11 @@ function Commits({ items }: { items: { sha: string; message: string; note?: stri
   )
 }
 
-function PullRequests({ items }: { items: { number: number; title: string; url: string }[] }) {
+function Links({ items }: { items: { number: number; title: string; url: string }[] }) {
   return (
     <ul className="db-links">
       {items.map(pr => (
-        <li key={pr.number}><a href={pr.url} target="_blank" rel="noreferrer"><b>#{pr.number}</b> {pr.title}</a></li>
+        <li key={pr.url}><a href={pr.url} target="_blank" rel="noreferrer"><b>#{pr.number}</b> {pr.title}</a></li>
       ))}
     </ul>
   )
@@ -110,12 +110,52 @@ function ThreadBody({ thread }: { thread: Thread }) {
   )
 }
 
+const text = (value: unknown) => (typeof value === 'string' ? value : '')
+
+function JiraBody({ context }: { context: JiraIssueContext }) {
+  const { jira, github } = context
+  const comments = jira.comments?.items ?? []
+  const lists = [['Pull requests', github.pull_requests], ['GitHub issues', github.issues]] as const
+  return (
+    <>
+      {jira.connected === false ? (
+        <p className="db-quiet db-evidence">Jira isn’t connected. <a href="/auth/jira">Connect Jira</a> to read this ticket.</p>
+      ) : jira.error ? (
+        <p className="db-quiet db-evidence">{jira.error}</p>
+      ) : (
+        <Section title="Description">
+          {text(jira.fields?.Description)
+            ? <p className="db-prose">{text(jira.fields?.Description)}</p>
+            : <p className="db-quiet">This ticket has no description.</p>}
+        </Section>
+      )}
+      {!!comments.length && (
+        <Section title="Comments" count={comments.length}>
+          <ul className="db-comments">
+            {comments.map((c, i) => (
+              <li key={i}><p><b>{c.by ?? 'Deleted account'}</b></p><p className="db-prose">{c.text}</p></li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {lists.map(([title, found]) => !Array.isArray(found)
+        ? <Section key={title} title={title}><p className="db-quiet">{found.error}</p></Section>
+        : !!found.length && <Section key={title} title={title} count={found.length}><Links items={found} /></Section>)}
+      {Array.isArray(github.commits) && !!github.commits.length && (
+        <Section title="Commits" count={github.commits.length}>
+          <Commits items={github.commits.map(c => ({ ...c, note: c.repo }))} />
+        </Section>
+      )}
+    </>
+  )
+}
+
 function Body({ context }: { context: Context }) {
   if (context.kind === 'file') {
     return (
       <>
         {!!context.pull_requests.length && (
-          <Section title="Pull requests behind this file" count={context.pull_requests.length}><PullRequests items={context.pull_requests} /></Section>
+          <Section title="Pull requests behind this file" count={context.pull_requests.length}><Links items={context.pull_requests} /></Section>
         )}
         <Section title="Recent commits" count={context.history.length}>
           <Commits items={context.history.map(c => ({ ...c, note: [c.author, c.date && timeAgo(c.date)].filter(Boolean).join(', ') }))} />
@@ -125,9 +165,10 @@ function Body({ context }: { context: Context }) {
   }
   if (context.kind === 'topic') {
     return context.pull_requests.length
-      ? <Section title="Matching pull requests" count={context.pull_requests.length}><PullRequests items={context.pull_requests} /></Section>
+      ? <Section title="Matching pull requests" count={context.pull_requests.length}><Links items={context.pull_requests} /></Section>
       : <p className="db-quiet db-evidence">No pull request in this repository mentions “{context.query}”. Try another word, or a file path.</p>
   }
+  if (context.kind === 'jira_issue') return <JiraBody context={context} />
   return <ThreadBody thread={context} />
 }
 
@@ -144,6 +185,7 @@ export function LookupResult({ state, retry, close }: { state: Exclude<LookupSta
   const title = state.status === 'loading' ? `Reading ${state.query}…`
     : state.status === 'failed' ? `Couldn’t read ${state.query}`
     : thread ? thread.title
+    : context?.kind === 'jira_issue' ? [context.key, text(context.jira.fields?.Summary)].filter(Boolean).join(': ')
     : context?.kind === 'file' ? context.path : `Topic: ${state.query}`
   const prompt = `Use explain_context to explain ${state.query} in ${state.repo}`
 
@@ -155,9 +197,15 @@ export function LookupResult({ state, retry, close }: { state: Exclude<LookupSta
           <h2 id="db-result-title" ref={heading} tabIndex={-1}>{title}</h2>
           <p>
             {state.repo}
+            {context?.kind === 'jira_issue' && text(context.jira.fields?.Status) && <>, {text(context.jira.fields?.Status)}</>}
             {thread && <> #{thread.number}, {thread.state}{thread.author && <>, by @{thread.author}</>}</>}
           </p>
         </div>
+        {context?.kind === 'jira_issue' && context.jira.url && (
+          <a className="cx-btn cx-btn-ghost cx-btn-sm" href={context.jira.url} target="_blank" rel="noreferrer" aria-label="Open in Jira">
+            <span className="db-wide-only">Jira</span> <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        )}
         {thread && (
           <a className="cx-btn cx-btn-ghost cx-btn-sm" href={thread.url} target="_blank" rel="noreferrer" aria-label="Open on GitHub">
             <span className="db-wide-only">GitHub</span> <ExternalLink size={13} aria-hidden="true" />

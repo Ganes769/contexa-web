@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ExternalLink, RefreshCw } from 'lucide-react'
+import { ExternalLink, RefreshCw, Sparkles } from 'lucide-react'
 import { signInUrl } from '../auth'
 import { ApiError, getContext, getRepository, timeAgo, type Activity, type RepositoryDetails } from './api'
+import { Logo } from '../home/ui'
 import { LookupForm, LookupResult, type LookupState } from './Lookup'
+import { GitHubSearchPanel, JiraSearchPanel } from './Search'
 import { StateIcon } from './StateIcon'
 
 const filters = {
@@ -15,6 +17,12 @@ const filters = {
 type Filter = keyof typeof filters
 
 type Load = { status: 'loading' } | { status: 'failed'; code: number } | { status: 'ready'; data: RepositoryDetails }
+
+const modes = [
+  ['explain', 'Explain', <Sparkles size={15} aria-hidden="true" />],
+  ['github', 'GitHub', <Logo name="github" />],
+  ['jira', 'Jira', <Logo name="jira" />],
+] as const
 
 const colors = ['#8b9cff', '#7ee2b0', '#f2c879', '#f29bc1', '#7fd1f2', '#85858f']
 const codeOf = (error: unknown) => (error instanceof ApiError ? error.status : 0)
@@ -168,6 +176,7 @@ export default function RepositoryView({ name, login }: { name: string; login: s
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [tab, setTab] = useState<'activity' | 'commits'>('activity')
   const [query, setQuery] = useState('')
+  const [mode, setMode] = useState<(typeof modes)[number][0]>('explain')
   const [lookup, setLookup] = useState<LookupState>({ status: 'idle' })
   const loading = useRef<AbortController>(null)
   const looking = useRef<AbortController>(null)
@@ -204,7 +213,10 @@ export default function RepositoryView({ name, login }: { name: string; login: s
   }
 
   function explain(item: Activity) {
-    const next = `${item.kind === 'issue' ? 'issue' : 'PR'} ${item.number}`
+    open(`${item.kind === 'issue' ? 'issue' : 'PR'} ${item.number}`)
+  }
+
+  function open(next: string) {
     setQuery(next)
     void find(next)
   }
@@ -212,10 +224,11 @@ export default function RepositoryView({ name, login }: { name: string; login: s
   function closeResult() {
     looking.current?.abort()
     setLookup({ status: 'idle' })
-    queryRow.current?.querySelector('input')?.focus()
+    queryRow.current?.querySelector<HTMLInputElement>(':scope > :not([hidden]) input')?.focus()
   }
 
   const repo = load.status === 'ready' ? load.data : null
+  const result = lookup.status !== 'idle' && <LookupResult state={lookup} retry={() => void find(lookup.query)} close={closeResult} />
   const count = (value: number | null) => (value === null ? '—' : value.toLocaleString('en'))
 
   return (
@@ -248,10 +261,20 @@ export default function RepositoryView({ name, login }: { name: string; login: s
         </dl>
       )}
 
-      <div ref={queryRow}>
-        <LookupForm query={query} setQuery={setQuery} busy={lookup.status === 'loading'} submit={() => void find(query)} />
+      <div className="db-modes" role="group" aria-label="Explain or search">
+        {modes.map(([key, label, icon]) => (
+          <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}>{icon}<span>{key !== 'explain' && <span className="db-wide-only">Search </span>}{label}</span></button>
+        ))}
       </div>
-      {lookup.status !== 'idle' && <LookupResult state={lookup} retry={() => void find(lookup.query)} close={closeResult} />}
+      <div ref={queryRow}>
+        <div hidden={mode !== 'explain'}>
+          <LookupForm query={query} setQuery={setQuery} busy={lookup.status === 'loading'} submit={() => void find(query)} />
+          {mode === 'explain' && result}
+        </div>
+        {/* Both stay mounted, so switching tabs keeps what was found. */}
+        <div hidden={mode !== 'github'}><GitHubSearchPanel repo={name} explain={open} detail={mode === 'github' && result} /></div>
+        <div hidden={mode !== 'jira'}><JiraSearchPanel explain={open} detail={mode === 'jira' && result} /></div>
+      </div>
 
       {load.status === 'failed' ? (
         <div className="db-card db-notice db-below" role="alert">

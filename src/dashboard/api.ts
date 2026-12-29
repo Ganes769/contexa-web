@@ -80,17 +80,54 @@ export type TopicContext = {
   pull_requests: { number: number; title: string; url: string; state: string }[]
 }
 
-export type Context = Thread | FileContext | TopicContext
+/** A GitHub list, or why it couldn't be searched. */
+type Found<T> = T[] | { error: string }
+
+export type JiraIssueContext = {
+  kind: 'jira_issue'
+  key: string
+  jira: {
+    connected?: boolean
+    connect_url?: string
+    error?: string
+    url?: string
+    /** Every field of the issue, under its display name. */
+    fields?: Record<string, unknown>
+    comments?: { items: { by?: string; text: string }[] }
+  }
+  github: {
+    pull_requests: Found<{ number: number; title: string; url: string }>
+    issues: Found<{ number: number; title: string; url: string }>
+    commits: Found<{ sha: string; repo: string; url: string; message: string }>
+  }
+}
+
+export type Context = Thread | FileContext | TopicContext | JiraIssueContext
+
+export type GitHubSearch = {
+  issues?: { number: number; title: string; url: string; state: string; author?: string; updated: string }[]
+  code?: { path: string; url: string }[]
+  next_page_token?: string
+}
+
+export type JiraSearch = {
+  issues: { key: string; url: string; summary?: string; status?: string; issuetype?: string; assignee?: string; updated?: string }[]
+  next_page_token?: string
+}
 
 export class ApiError extends Error {
-  constructor(readonly status: number) {
+  /** `detail`: the server's own explanation, when it sent one. */
+  constructor(readonly status: number, readonly detail?: string) {
     super(`Request failed (${status})`)
   }
 }
 
 async function get<T>(url: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal, headers: { Accept: 'application/json' } })
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { error?: string } | null
+    throw new ApiError(response.status, body?.error)
+  }
   // A host that doesn't forward this route answers with the site's HTML.
   if (!response.headers.get('Content-Type')?.includes('application/json')) throw new ApiError(502)
   return response.json() as Promise<T>
@@ -103,6 +140,15 @@ export const getRepository = (repo: string, signal: AbortSignal) =>
 
 export const getContext = (query: string, repo: string, signal: AbortSignal) =>
   get<Context>(`/api/context?${new URLSearchParams({ query, repo })}`, signal)
+
+const search = <T>(source: 'github' | 'jira', params: Record<string, string>, signal: AbortSignal) =>
+  get<T>(`/api/search/${source}?${new URLSearchParams(Object.entries(params).filter(([, value]) => value))}`, signal)
+
+export const searchGitHub = (params: { repo: string; query: string; kind: string; page_token: string }, signal: AbortSignal) =>
+  search<GitHubSearch>('github', params, signal)
+
+export const searchJira = (params: { query: string; page_token: string }, signal: AbortSignal) =>
+  search<JiraSearch>('jira', params, signal)
 
 export async function disconnectJira() {
   const response = await fetch('/auth/jira/disconnect', { method: 'POST' })

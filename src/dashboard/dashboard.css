@@ -68,7 +68,27 @@
 .db .db-rows li > div { flex: 1; min-width: 0; }
 .db .db-rows b { display: block; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--c-text); overflow-wrap: anywhere; }
 .db .db-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text-2); }
-.db .db-mark .cx-logo { filter: none; opacity: 1; }
+.db .db-mark .cx-logo { width: clamp(16px, 4.5vw, 18px); height: auto; aspect-ratio: 1; filter: none; opacity: 1; }
+.db .db-assistants { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
+
+/* Explain and search */
+.db .db-modes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 20px; }
+.db .db-modes + div .db-lookup { margin-top: 10px; }
+.db .db-modes button { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--r-md); font-size: 13.5px; font-weight: 500; color: var(--c-muted); }
+.db .db-modes button:hover { color: var(--c-text); }
+.db .db-modes button[aria-pressed="true"] { background: var(--c-hover); color: var(--c-text); }
+.db .db-modes .cx-logo { width: clamp(16px, 4.5vw, 18px); height: auto; aspect-ratio: 1; filter: none; opacity: 1; }
+.db .db-results { margin-top: 16px; }
+.db .db-results li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 18px; }
+.db .db-results li + li { border-top: 1px solid var(--c-line-2); }
+.db .db-results li > .cx-logo { width: 18px; height: 18px; filter: none; opacity: 1; }
+.db .db-results a { font-size: 14.5px; line-height: 1.4; font-weight: 500; color: var(--c-text); overflow-wrap: anywhere; }
+.db .db-results a:hover { color: var(--c-accent-2); }
+.db .db-results p { margin: 2px 0 0; font-size: 12.5px; color: var(--c-muted); overflow-wrap: anywhere; }
+.db .db-results > .db-empty { padding-top: 16px; }
+.db .db-results > .db-notice + ul, .db .db-results > ul + .db-notice { border-top: 1px solid var(--c-line-2); }
+.db .db-kind { align-self: center; height: 34px; margin-left: 12px; padding: 0 8px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text); font: 400 13.5px var(--f-sans); }
+.db .db-lookup.db-has-kind { grid-template-columns: minmax(0, 1fr) auto auto; }
 
 /* Repository picker */
 .db .db-picker-toggle { display: none; }
@@ -169,6 +189,10 @@
   .db .db-lookup { grid-template-columns: minmax(0, 1fr); }
   .db .db-field input { font-size: 16px; }
   .db .db-lookup .cx-btn { align-self: auto; }
+  .db .db-lookup.db-has-kind { grid-template-columns: minmax(0, 1fr); }
+  .db .db-kind { margin: 0 12px; font-size: 16px; }
+  .db .db-results li { grid-template-columns: 20px minmax(0, 1fr); }
+  .db .db-results .cx-btn { grid-column: 2; justify-self: start; }
   .db .db-activity li { grid-template-columns: 20px minmax(0, 1fr); }
   .db .db-activity .cx-btn { grid-column: 2; justify-self: start; }
   .db .db-wide-only { display: none; }

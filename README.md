@@ -23,9 +23,9 @@ On Vercel, `vercel.json` forwards `/api/waitlist` to the Contexa Worker, which s
 
 The header's **Sign in** button starts GitHub OAuth through the Contexa Worker. The browser keeps an HTTP-only session cookie. The page reads the signed-in user from `GET /auth/session` and signs out with `POST /auth/logout`.
 
-After sign-in the Worker sends the user to `/dashboard`. It lists repositories and connected AI apps from `GET /api/dashboard`, shows the selected repository (`/dashboard?repo=owner/name`) from `GET /api/repository`, and looks up any change in it through `GET /api/context`.
+After sign-in the Worker sends the user to `/dashboard`. It lists repositories and connected AI apps from `GET /api/dashboard`, shows the selected repository (`/dashboard?repo=owner/name`) from `GET /api/repository`, looks up any change in it through `GET /api/context`, and searches it and Jira through `GET /api/search/github` and `GET /api/search/jira`.
 
-On Vercel, `vercel.json` forwards `/auth/*`, `/api/context`, `/api/dashboard` and `/api/repository` to the deployed Worker. The Vite dev and preview servers forward the same routes to a local Worker at `http://localhost:8787`. To use another address, set `CONTEXA_WORKER_URL` in the shell before starting Vite. Start the Worker from the Contexa repo with `npm run dev -- --local`; its README covers the GitHub OAuth settings. After you approve on GitHub, the local Worker returns you to `http://localhost:5173/dashboard`.
+On Vercel, `vercel.json` forwards `/auth/*`, `/api/context`, `/api/dashboard`, `/api/repository` and `/api/search/*` to the deployed Worker. The Vite dev and preview servers forward the same routes to a local Worker at `http://localhost:8787`. To use another address, set `CONTEXA_WORKER_URL` in the shell before starting Vite. Start the Worker from the Contexa repo with `npm run dev -- --local`; its README covers the GitHub OAuth settings. After you approve on GitHub, the local Worker returns you to `http://localhost:5173/dashboard`.
 
 ## Before publishing
 

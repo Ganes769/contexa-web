@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronsUpDown, Lock, Plug, SquareKanban } from 'lucide-react'
+import { ChevronsUpDown, Lock, Plug } from 'lucide-react'
 import { signInUrl, useSession, type GitHubUser } from '../auth'
 import Account from '../home/Account'
 import SetupGuide from '../home/SetupGuide'
@@ -34,6 +34,7 @@ function Clients({ clients, connect }: { clients: DashboardData['clients']; conn
               <span className="db-mark">
                 {/claude/i.test(client.name) ? <Logo name="claude" size={16} />
                   : /codex/i.test(client.name) ? <Logo name="codex" size={16} />
+                  : /chatgpt|openai/i.test(client.name) ? <Logo name="openai" size={16} />
                   : /cursor/i.test(client.name) ? <Logo name="cursor" size={16} />
                   : <Plug size={15} aria-hidden="true" />}
               </span>
@@ -42,7 +43,12 @@ function Clients({ clients, connect }: { clients: DashboardData['clients']; conn
           ))}
         </ul>
       ) : (
-        <p className="db-empty">None yet. Connect Claude, ChatGPT or Codex, and it can explain your code using this same history.</p>
+        <>
+          <div className="db-assistants" aria-hidden="true">
+            {['claude', 'openai', 'codex'].map(name => <span key={name} className="db-mark"><Logo name={name} /></span>)}
+          </div>
+          <p className="db-empty">None yet. Connect Claude, ChatGPT or Codex, and it can explain your code using this same history.</p>
+        </>
       )}
       <button type="button" className={`cx-btn cx-btn-sm db-wide ${clients.length ? 'cx-btn-ghost' : 'cx-btn-primary'}`} onClick={connect}>
         {clients.length ? 'Connect another assistant' : 'Connect an assistant'}
@@ -79,7 +85,7 @@ function Jira({ jira }: { jira: NonNullable<DashboardData['jira']> | null }) {
     <>
       <ul className="db-rows">
         <li>
-          <span className="db-mark"><SquareKanban size={15} aria-hidden="true" /></span>
+          <span className="db-mark"><Logo name="jira" /></span>
           <div>
             <b>Connected</b>
             {jira.site_url && <p><a href={jira.site_url} target="_blank" rel="noreferrer">{jira.site_url.replace(/^https:\/\//, '')}</a></p>}
